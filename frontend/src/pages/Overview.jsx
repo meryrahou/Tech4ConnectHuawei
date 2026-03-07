@@ -202,13 +202,41 @@ const Dashboard = () => {
                                             return (
                                                 <div key={m.id} className="absolute transform -translate-x-1/2 -translate-y-1/2 group/machine" style={{ top: m.top, left: m.left }}>
                                                     <div className="relative flex flex-col items-center">
-                                                        <div className={`absolute bottom-0 w-12 h-4 blur-md opacity-20 bg-${color}-500`}></div>
-                                                        <div className={`w-12 h-12 rounded-xl bg-white border-2 border-slate-200 shadow-sm flex items-center justify-center relative cursor-pointer group-hover/machine:border-${color}-400 transition-all`}>
-                                                            <MacIcon size={20} className="text-slate-600" strokeWidth={2.5} />
-                                                            <div className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white bg-${color}-500`}></div>
+                                                        {/* Tooltip */}
+                                                        <div className="absolute bottom-full mb-3 hidden group-hover/machine:flex flex-col bg-white p-3 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 w-52 z-50 animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 pointer-events-none">
+                                                            <div className="flex justify-between items-center mb-3">
+                                                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{m.id}</span>
+                                                                <div className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-${color}-50 text-${color}-600 border border-${color}-100`}>
+                                                                    {m.status}
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex items-center gap-3 bg-slate-50/50 p-2 rounded-xl border border-slate-100/50">
+                                                                <div className={`p-2.5 rounded-lg bg-white shadow-sm border border-slate-100 text-${color}-500`}>
+                                                                    <MacIcon size={18} />
+                                                                </div>
+                                                                <div className="overflow-hidden">
+                                                                    <p className="text-[12px] font-black text-slate-800 truncate leading-tight">{m.type} Processor</p>
+                                                                    <p className="text-[9px] font-bold text-slate-400 mt-0.5 uppercase tracking-tighter">Site Node Active</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center">
+                                                                <div className="flex flex-col">
+                                                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Load Status</span>
+                                                                    <span className="text-[10px] font-bold text-slate-500">Live Telemetry</span>
+                                                                </div>
+                                                                <span className={`text-sm font-black text-${color}-600 tracking-tighter`}>{m.load.toFixed(2)} kW</span>
+                                                            </div>
+                                                            {/* Tooltip Arrow */}
+                                                            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r border-b border-slate-100 rotate-45"></div>
                                                         </div>
-                                                        <div className="mt-1 bg-white/90 px-1 py-0.5 rounded shadow-sm border border-slate-100">
-                                                            <span className="text-[8px] font-black text-slate-700">{m.load.toFixed(1)}kW</span>
+
+                                                        <div className={`absolute bottom-0 w-12 h-4 blur-md opacity-20 bg-${color}-500 transition-all group-hover/machine:opacity-40`}></div>
+                                                        <div className={`w-14 h-14 rounded-2xl bg-white border-2 border-slate-200 shadow-sm flex items-center justify-center relative cursor-pointer group-hover/machine:border-${color}-500 group-hover/machine:scale-110 group-hover/machine:-translate-y-1 transition-all duration-300 z-10`}>
+                                                            <MacIcon size={24} className="text-slate-600 group-hover/machine:text-slate-900 transition-colors" strokeWidth={2} />
+                                                            <div className={`absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full border-4 border-white bg-${color}-500 shadow-sm group-hover/machine:scale-110 transition-transform`}></div>
+                                                        </div>
+                                                        <div className="mt-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-lg shadow-sm border border-slate-100 group-hover/machine:shadow-md transition-all">
+                                                            <span className="text-[9px] font-black text-slate-800">{m.load.toFixed(1)}kW</span>
                                                         </div>
                                                     </div>
                                                 </div>
