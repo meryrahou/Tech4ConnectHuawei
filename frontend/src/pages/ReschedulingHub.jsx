@@ -16,26 +16,42 @@ import {
     Plus,
     Activity
 } from 'lucide-react';
-import { getOptimizationPropositions, performOptimizationAction } from '../utils/api';
+import { getOptimizationPropositions, performOptimizationAction, refreshOptimizationPropositions } from '../utils/api';
 
 const ReschedulingHub = () => {
     const [propositions, setPropositions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
 
+    const fetchPropositions = async () => {
+        try {
+            const response = await getOptimizationPropositions();
+            setPropositions(response.data);
+        } catch (error) {
+            console.error("Error fetching propositions:", error);
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchPropositions = async () => {
-            try {
-                const response = await getOptimizationPropositions();
-                setPropositions(response.data);
-            } catch (error) {
-                console.error("Error fetching propositions:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchPropositions();
+        const interval = setInterval(fetchPropositions, 30000); // Dynamic poll every 30s
+        return () => clearInterval(interval);
     }, []);
+
+    const handleRefresh = async () => {
+        setRefreshing(true);
+        try {
+            await refreshOptimizationPropositions();
+            await fetchPropositions();
+        } catch (error) {
+            console.error("Error refreshing AI evaluation:", error);
+            setRefreshing(false);
+        }
+    };
 
     const handleAction = async (id, action) => {
         try {
@@ -82,7 +98,7 @@ const ReschedulingHub = () => {
                     { label: 'Pending Approvals', value: propositions.filter(p => p.status === 'pending').length, icon: Clock, color: 'text-brand', bg: 'bg-brand/10' },
                     { label: 'Estimated Savings', value: '1.2 MWh', icon: Zap, color: 'text-violet-500', bg: 'bg-violet-50' },
                     { label: 'Peak Shaving', value: '-12%', icon: TrendingDown, color: 'text-amber-500', bg: 'bg-amber-50' },
-                    { label: 'Control Mode', value: 'Manual', icon: Activity, color: 'text-blue-500', bg: 'bg-blue-50' },
+                    { label: 'Decision Engine', value: 'Active', icon: Activity, color: 'text-blue-500', bg: 'bg-blue-50' },
                 ].map((kpi, i) => (
                     <div key={i} className="card flex items-center justify-between p-5 hover:shadow-lg transition-shadow duration-300">
                         <div>
@@ -105,6 +121,14 @@ const ReschedulingHub = () => {
                             Optimization Propositions
                         </h3>
                         <div className="flex items-center gap-2">
+                            <button 
+                                onClick={handleRefresh}
+                                disabled={refreshing}
+                                className="px-4 py-2 rounded-lg bg-brand text-white text-xs font-bold flex items-center gap-2 hover:bg-brand-dark transition-colors shadow-sm disabled:opacity-50"
+                            >
+                                {refreshing ? <Loader2 size={14} className="animate-spin" /> : <Activity size={14} />}
+                                <span>Refresh AI Evaluation</span>
+                            </button>
                             <button className="px-4 py-2 rounded-lg border border-gridz-border text-xs font-bold flex items-center gap-2 hover:bg-slate-50 transition-colors text-gridz-muted">
                                 <Filter size={14} /> <span>Filters</span>
                             </button>

@@ -20,5 +20,6 @@ export const getNetworkQuality = (data) => {
     // Otherwise GET generic grid-level quality for the Dashboard Overview
     return api.get('/network/quality');
 };
+export const refreshOptimizationPropositions = () => api.post('/optimization/refresh');
 
 export default api;

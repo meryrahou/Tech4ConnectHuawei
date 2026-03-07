@@ -128,37 +128,17 @@ class OptimizationAction(BaseModel):
     proposition_id: str
     action: str # 'accept' or 'reject'
 
+from .ai.optimization_adapter import get_propositions, refresh_propositions
+
 @app.get("/api/v1/optimization/propositions")
-async def get_optimization_propositions():
-    return [
-        { 
-            "id": "PROP-001", 
-            "machine": "Compressor M-101", 
-            "currentSlot": "14:00 - 16:00", 
-            "proposedSlot": "22:00 - 00:00", 
-            "logic": "Shift to off-peak hours to reduce energy cost by 18%.",
-            "impact": "-240kWh",
-            "status": "pending"
-        },
-        { 
-            "id": "PROP-002", 
-            "machine": "Robot Arm M-105", 
-            "currentSlot": "09:00 - 11:00", 
-            "proposedSlot": "11:30 - 13:30", 
-            "logic": "Avoid peak grid demand period (08:00 - 10:00).",
-            "impact": "Grid Stability",
-            "status": "pending"
-        },
-        { 
-            "id": "PROP-003", 
-            "machine": "Oven M-118", 
-            "currentSlot": "18:00 - 21:00", 
-            "proposedSlot": "02:00 - 05:00", 
-            "logic": "Utilize excess solar battery storage during night.",
-            "impact": "100% Renewable",
-            "status": "pending"
-        }
-    ]
+async def get_optimization_propositions_endpoint():
+    """ Returns dynamic AI-generated optimization tickets """
+    return get_propositions()
+
+@app.post("/api/v1/optimization/refresh")
+async def refresh_optimization_propositions():
+    """ Triggers the AI to re-evaluate the next 6 hours of grid state """
+    return refresh_propositions()
 
 @app.post("/api/v1/optimization/action")
 async def perform_optimization_action(data: OptimizationAction):
