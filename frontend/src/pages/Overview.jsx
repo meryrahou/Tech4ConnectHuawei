@@ -154,7 +154,7 @@ const Dashboard = () => {
                                     ></div>
                                     <div className="absolute inset-0 bg-white/5"></div>
                                     <div 
-                                        className="absolute top-[65%] left-[70%] group/pin cursor-pointer"
+                                        className="absolute top-[45%] left-[50%] group/pin cursor-pointer"
                                         onClick={() => setViewMode('spatial')}
                                     >
                                         <div className="relative">
@@ -163,7 +163,7 @@ const Dashboard = () => {
                                                 <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                                             </div>
                                             <div className="absolute left-6 top-1/2 -translate-y-1/2 bg-white px-3 py-1 rounded-lg shadow-xl border border-slate-100 whitespace-nowrap group-hover/pin:scale-105 transition-transform">
-                                                <p className="text-[10px] font-black text-slate-800">Main Factory Hub</p>
+                                                <p className="text-[10px] font-black text-slate-800">Algiers Innovation Hub</p>
                                                 <p className="text-[8px] font-bold text-emerald-600">Site Active • Optimal</p>
                                             </div>
                                         </div>
@@ -173,7 +173,7 @@ const Dashboard = () => {
                                 /* SPATIAL FLOOR VIEW */
                                 <div className="relative w-full h-full animate-in fade-in slide-in-from-bottom-4 duration-700">
                                     <div 
-                                        className="absolute inset-0 bg-[#F9F7F2] bg-contain bg-center bg-no-repeat opacity-80"
+                                        className="absolute inset-0 bg-[#F9F7F2] bg-cover bg-center bg-no-repeat opacity-80"
                                         style={{ backgroundImage: 'url("/assets/factory_blueprint.png")' }}
                                     ></div>
                                     <div className="absolute inset-0">
