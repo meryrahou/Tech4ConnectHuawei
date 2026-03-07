@@ -41,49 +41,19 @@ async def get_kpis():
 
 @app.get("/api/v1/sensors")
 async def get_sensors():
-    # Base sensor data
-    sensor_list = [
-        {"id": 1, "identifier": "TR-204", "sensor": "Normal", "status": "Active", "sector": "Industrial Zone A",
+    # Static data for UI prototype matching the provided designs
+    return [
+        {"id": 1, "identifier": "TR-204", "sensor": "Normal", "status": "Active", "sector": "Industrial Zone A", 
          "air_temp": 298.1, "proc_temp": 309.0, "rpm": 1500, "torque": 40.0, "tool_wear": 10, "type_mapped": 1},
-        {"id": 2, "identifier": "SR-224", "sensor": "OSF Risk", "status": "Active", "sector": "Industrial Zone A",
+        {"id": 2, "identifier": "SR-224", "sensor": "OSF Risk", "status": "Active", "sector": "Industrial Zone A", 
          "air_temp": 300.5, "proc_temp": 312.0, "rpm": 1200, "torque": 68.0, "tool_wear": 220, "type_mapped": 0},
-        {"id": 3, "identifier": "SM-1003", "sensor": "HDF Risk", "status": "Active", "sector": "Residential Block B",
+        {"id": 3, "identifier": "SM-1003", "sensor": "HDF Risk", "status": "Active", "sector": "Residential Block B", 
          "air_temp": 295.0, "proc_temp": 315.0, "rpm": 1400, "torque": 35.0, "tool_wear": 80, "type_mapped": 2},
-        {"id": 4, "identifier": "CP-401", "sensor": "PWF Risk", "status": "Active", "sector": "Industrial Zone B",
+        {"id": 4, "identifier": "CP-401", "sensor": "PWF Risk", "status": "Active", "sector": "Industrial Zone B", 
          "air_temp": 299.0, "proc_temp": 310.0, "rpm": 600, "torque": 72.0, "tool_wear": 50, "type_mapped": 1},
-        {"id": 5, "identifier": "RB-012", "sensor": "TWF Risk", "status": "Active", "sector": "Sector 4",
+        {"id": 5, "identifier": "RB-012", "sensor": "TWF Risk", "status": "Active", "sector": "Sector 4", 
          "air_temp": 298.0, "proc_temp": 309.5, "rpm": 1490, "torque": 42.0, "tool_wear": 250, "type_mapped": 0},
     ]
-
-    # Enrich each sensor with real XGBoost AI health classification
-    enriched = []
-    for s in sensor_list:
-        try:
-            result = ai_engine.predict_maintenance_status({
-                "Air_temperature":    s["air_temp"],
-                "Process_temperature": s["proc_temp"],
-                "Rotational_speed":   s["rpm"],
-                "Torque":             s["torque"],
-                "Tool_wear":          s["tool_wear"],
-                "Type_mapped":        s["type_mapped"],
-            })
-            prob = result.get("survival_probability", 1.0)
-            if prob >= 0.70:
-                health = "Healthy"
-            elif prob >= 0.30:
-                health = "Warning"
-            else:
-                health = "Failing"
-            s["health"]       = health
-            s["failure_mode"] = result.get("failure_mode", "Normal")
-            s["survival_pct"] = round(prob * 100, 1)
-        except Exception:
-            s["health"]       = "Unknown"
-            s["failure_mode"] = "N/A"
-            s["survival_pct"] = None
-        enriched.append(s)
-
-    return enriched
 
 from .ai.forecast_adapter import get_forecast_kpis
 
