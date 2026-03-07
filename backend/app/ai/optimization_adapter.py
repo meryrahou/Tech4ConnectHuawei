@@ -116,3 +116,14 @@ def get_propositions():
         refresh_propositions()
     return _propositions
 
+def set_proposition_status(prop_id, status):
+    """
+    Updates the status of a specific proposition.
+    """
+    global _propositions
+    for p in _propositions:
+        if p['id'] == prop_id:
+            p['status'] = status
+            return True
+    return False
+

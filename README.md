@@ -1,42 +1,59 @@
-# Tech4Connect Huawei — Predictive Maintenance Platform
+# Tech4Connect Huawei — AI-Driven Industrial Platform
 
-A unified, full-stack platform for industrial equipment monitoring, anomaly detection, and predictive maintenance. This project integrates a modern FastAPI/React dashboard with an advanced machine learning engine (XGBoost + Cox Proportional Hazards).
+A unified, full-stack platform for industrial equipment monitoring, smart-grid optimization, and predictive maintenance. This project integrates a modern FastAPI backend with a React dashboard, powered by a multi-model ML engine.
 
 ---
 
-## Repository Structure
+## 🚀 Key AI Features
+
+### 1. Predictive Maintenance (Model 04)
+
+- **Remaining Useful Life (RUL)**: Predicts survival probability using a **Cox Proportional Hazards** model.
+- **Failure Classification**: Identifies specific failure modes (Tool Wear, Heat Dissipation, etc.) using a **Stacking Ensemble Regressor**.
+- **Live Telemetry**: Streamed from the C-MAPSS dataset with real-time ML re-evaluation.
+
+### 2. Smart Grid Analytics
+
+- **Load Forecasting**: 24-hour rolling demand forecast using a **PyTorch Time-Series Transformer**.
+- **Power Quality Monitoring**: Real-time anomaly detection (Voltage spikes, Current surges) powered by a **PyTorch Convolutional Autoencoder**.
+- **Dynamic Optimization**: Decision-support engine (`smart_grid_model.pkl`) that suggests load-shifting propositions to reduce energy costs and carbon footprint.
+
+---
+
+## 📂 Repository Structure
 
 ```
 Tech4ConnectHuawei/
-├── backend/                   ← FastAPI Server & AI Engine
-│   ├── app/
-│   │   ├── ai/engine.py       ← Model 04 Integration (RUL + Failure Detection)
-│   │   └── main.py            ← API Endpoints (/predict/maintenance)
-│   └── requirements.txt       ← ML & Web dependencies
+├── backend/                   ← FastAPI Server & AI Adapter layer
+│   └── app/
+│       ├── ai/                ← Specialized ML Adapters
+│       │   ├── engine.py           ← Predictive Maintenance Inference
+│       │   ├── anomaly_detector.py ← Autoencoder Quality Monitor
+│       │   ├── forecast_adapter.py ← Rolling Forecast Loop
+│       │   ├── optimization_adapter.py ← Decision Engine Simulation
+│       │   └── dashboard_adapter.py    ← KPI & Alert Aggregator
+│       └── main.py            ← Unified API Gateway
 │
 ├── frontend/                  ← Vite + React + Tailwind Dashboard
-│   ├── src/
-│   │   ├── pages/Sensors.jsx  ← Real-time Machine Health & RUL Visualization
-│   │   └── utils/api.js       ← API connection to Model 04
-│   └── package.json
+│   └── src/
+│       ├── pages/             ← Modular UI Views (Maintenance, Grid, Hub)
+│       └── utils/api.js       ← Centralized Axios API client
 │
-├── notebooks/                 ← Research & Development
-│   └── predictive-maintenance-Model04.ipynb
-│
-├── models/                    ← Serialized ML Models
-│   ├── cox_model.pkl
-│   ├── stacking_model.joblib
-│   └── scaler.joblib
-│
-├── data/                      ← Industrial Datasets
-└── docs/                      ← Project Documentation
+├── models/                    ← Serialized ML Model Checkpoints (.pkl, .joblib, .pt)
+├── data/                      ← Industrial Telemetry Datasets (CSV)
+└── docs/                      ← Project Documentation & Walkthroughs
 ```
 
 ---
 
-## Getting Started
+## 🛠️ Getting Started
 
-### 1. Backend Setup
+### 1. Prerequisites
+
+- Python 3.10+
+- Node.js 18+
+
+### 2. Backend Setup
 
 ```bash
 cd backend
@@ -46,7 +63,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-### 2. Frontend Setup
+### 3. Frontend Setup
 
 ```bash
 cd frontend
@@ -56,17 +73,7 @@ npm run dev
 
 ---
 
-## Core Features
+## 📜 Documentation
 
-- **Real-time Monitoring**: Visualize sensor data (Voltage, Load, Temperature) in a sleek industrial dashboard.
-- **Advanced AI Engine**:
-  - **Remaining Useful Life (RUL)**: Predicts survival probability (0-100%) using Cox Proportional Hazards.
-  - **Failure Mode Classification**: Identifies the specific trigger (TWF, HDF, PWF, OSF) using an XGBoost Stacking ensemble.
-- **Predictive Analytics**: The "Sensors" page now shows a dedicated "Predictive RUL" panel for the selected machine, providing actionable maintenance insights.
-
----
-
-## Documentation
-
-- [Model 04 Walkthrough](./docs/walkthrough.md)
-- [Task Progress](./docs/Task.md)
+- [Solution Walkthrough](./docs/walkthrough.md): Proof of work and recordings of live AI features.
+- [AI Integration Plan](./docs/implementation_plan.md): Technical details of the ML pipeline.

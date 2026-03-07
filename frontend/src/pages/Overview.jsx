@@ -406,8 +406,8 @@ const Dashboard = () => {
                     <div className="grid grid-cols-3 gap-y-6 gap-x-4 border-l border-slate-100 pl-8">
                         {[
                             { label: '5.2 MW', sub: 'Installed Capacity' },
-                            { label: '68%', sub: 'Renewable Share' },
-                            { label: '12.5 KT', sub: 'CO2 Saved' },
+                            { label: `${aiData.stats ? aiData.stats.renewable_share : 68}%`, sub: 'Renewable Share' },
+                            { label: `${aiData.stats ? aiData.stats.co2_reduction : 12.5} KT`, sub: 'CO2 Saved Today' },
                             { label: '1.2%', sub: 'Energy Loss' },
                             { label: '99.5%', sub: 'Inverter Efficiency' },
                             { label: 'Huawei', sub: 'Hardware Tier' },
