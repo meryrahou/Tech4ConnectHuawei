@@ -115,3 +115,4 @@ def get_propositions():
     if not _propositions:
         refresh_propositions()
     return _propositions
+
