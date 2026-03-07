@@ -17,7 +17,7 @@ import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     BarChart, Bar, Cell, PieChart, Pie
 } from 'recharts';
-import { getForecastKpis } from '../utils/api';
+import { getForecastKpis, getNetworkQuality } from '../utils/api';
 
 const Dashboard = () => {
     const [aiData, setAiData] = useState({
@@ -28,28 +28,36 @@ const Dashboard = () => {
         error: null
     });
 
+    const [networkQuality, setNetworkQuality] = useState(null);
+
     useEffect(() => {
-        const fetchForecast = async () => {
+        const fetchData = async () => {
             try {
-                const response = await getForecastKpis();
+                const [forecastRes, networkRes] = await Promise.all([
+                    getForecastKpis(),
+                    getNetworkQuality()
+                ]);
+                
                 setAiData({
-                    stats: response.data.stats,
-                    chart_data: response.data.chart_data,
-                    alerts: response.data.alerts,
+                    stats: forecastRes.data.stats,
+                    chart_data: forecastRes.data.chart_data,
+                    alerts: forecastRes.data.alerts,
                     loading: false,
                     error: null
                 });
+                
+                setNetworkQuality(networkRes.data);
             } catch (err) {
-                console.error("Error fetching AI forecast:", err);
-                setAiData(prev => ({ ...prev, loading: false, error: "Failed to load AI Forecast" }));
+                console.error("Error fetching Dashboard data:", err);
+                setAiData(prev => ({ ...prev, loading: false, error: "Failed to load AI data" }));
             }
         };
         
         // Fetch immediately on mount
-        fetchForecast();
+        fetchData();
 
-        // Set up a polling interval every 30 seconds to simulate a live data feed
-        const intervalId = setInterval(fetchForecast, 30000);
+        // Set up a polling interval every 10 seconds to simulate a live data feed (faster for AE)
+        const intervalId = setInterval(fetchData, 10000);
 
         // Cleanup the interval when the component unmounts
         return () => clearInterval(intervalId);
@@ -171,23 +179,62 @@ const Dashboard = () => {
                             </div>
                         </div>
 
-                        {/* Network Status Card */}
-                        <div className="card space-y-4">
-                            <h3 className="font-bold text-lg">5G Network status</h3>
-                            {[
-                                { label: 'IoT Mass (Zone B)', value: '12K Devices', status: 'active', color: 'bg-brand' },
-                                { label: 'Video Stream (Zone C)', value: '1.2 Gbps', status: 'warning', color: 'bg-amber-400' },
-                                { label: 'Video Stream (Zone D)', value: '1.2 Gbps', status: 'error', color: 'bg-rose-500' },
-                                { label: 'Critical Control (Slice A)', value: '4ms Latency', status: 'active', color: 'bg-brand' },
-                            ].map((item, i) => (
-                                <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-gridz-border hover:border-brand/40 transition-colors group">
-                                    <div>
-                                        <p className="text-sm font-semibold">{item.label}</p>
-                                        <p className="text-xs text-gridz-muted">{item.value}</p>
+                        {/* Network Power Quality Card */}
+                        <div className="card space-y-4 flex flex-col justify-between">
+                            <div>
+                                <h3 className="font-bold text-lg">Network Power Quality</h3>
+                                <p className="text-[10px] text-gridz-muted">Live Autoencoder Anomaly Detection</p>
+                            </div>
+                            
+                            {networkQuality ? (
+                                <div className="flex-1 flex flex-col pt-2">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <div className="text-3xl font-bold flex items-baseline gap-1">
+                                            {networkQuality.score.toFixed(2)}
+                                            <span className="text-sm font-normal text-gridz-muted">/ 1.0</span>
+                                        </div>
+                                        <div className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1 ${
+                                            networkQuality.status === 'Alert' ? 'bg-rose-50 text-rose-600 border-rose-200' : 
+                                            networkQuality.status === 'Warning' ? 'bg-amber-50 text-amber-600 border-amber-200' : 
+                                            'bg-emerald-50 text-emerald-600 border-emerald-200'
+                                        }`}>
+                                            <div className={`w-1.5 h-1.5 rounded-full ${
+                                                networkQuality.status === 'Alert' ? 'bg-rose-500' : 
+                                                networkQuality.status === 'Warning' ? 'bg-amber-500' : 'bg-emerald-500' 
+                                            }`}></div>
+                                            {networkQuality.status}
+                                        </div>
                                     </div>
-                                    <div className={`w-2.5 h-2.5 rounded-full ${item.color} shadow-lg ring-4 ring-slate-50`}></div>
+                                    
+                                    {/* Score Gauge */}
+                                    <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-6 relative">
+                                        <div 
+                                            className={`h-full transition-all duration-1000 ${
+                                                networkQuality.status === 'Alert' ? 'bg-rose-500' : 
+                                                networkQuality.status === 'Warning' ? 'bg-amber-400' : 'bg-emerald-500'
+                                            }`} 
+                                            style={{ width: `${Math.min(100, networkQuality.score * 100)}%` }}
+                                        ></div>
+                                        <div className="absolute top-0 bottom-0 border-l border-slate-300 z-10" style={{ left: '33%' }}></div>
+                                        <div className="absolute top-0 bottom-0 border-l border-slate-300 z-10" style={{ left: '67%' }}></div>
+                                    </div>
+
+                                    <div className="space-y-3 mt-auto">
+                                        <div className="flex justify-between items-center text-sm p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                            <span className="text-gridz-muted">Detected Type</span>
+                                            <span className="font-mono font-semibold text-xs text-slate-700">{networkQuality.type}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-sm p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                            <span className="text-gridz-muted">Ref. Threshold</span>
+                                            <span className="font-mono text-xs">{networkQuality.threshold.toFixed(4)} P95</span>
+                                        </div>
+                                    </div>
                                 </div>
-                            ))}
+                            ) : (
+                                <div className="flex-1 flex items-center justify-center h-32 text-slate-400">
+                                    <Activity className="animate-pulse" />
+                                </div>
+                            )}
                         </div>
                     </div>
 

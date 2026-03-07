@@ -53,9 +53,30 @@ async def get_sensors():
          "air_temp": 299.0, "proc_temp": 310.0, "rpm": 600, "torque": 72.0, "tool_wear": 50, "type_mapped": 1},
         {"id": 5, "identifier": "RB-012", "sensor": "TWF Risk", "status": "Active", "sector": "Sector 4", 
          "air_temp": 298.0, "proc_temp": 309.5, "rpm": 1490, "torque": 42.0, "tool_wear": 250, "type_mapped": 0},
+        {"id": 6, "identifier": "EX-505", "sensor": "Normal", "status": "Active", "sector": "Industrial Zone A", 
+         "air_temp": 297.5, "proc_temp": 310.2, "rpm": 1450, "torque": 38.5, "tool_wear": 15, "type_mapped": 1},
+        {"id": 7, "identifier": "BL-881", "sensor": "Normal", "status": "Maintenance", "sector": "Sector 2", 
+         "air_temp": 296.0, "proc_temp": 308.0, "rpm": 0, "torque": 0.0, "tool_wear": 210, "type_mapped": 1},
+        {"id": 8, "identifier": "CNC-01", "sensor": "HDF Risk", "status": "Active", "sector": "Machining Bay 1", 
+         "air_temp": 301.2, "proc_temp": 316.5, "rpm": 2200, "torque": 25.0, "tool_wear": 180, "type_mapped": 2},
+        {"id": 9, "identifier": "CNC-02", "sensor": "Normal", "status": "Active", "sector": "Machining Bay 1", 
+         "air_temp": 298.8, "proc_temp": 309.1, "rpm": 2150, "torque": 24.5, "tool_wear": 45, "type_mapped": 2},
+        {"id": 10, "identifier": "PM-332", "sensor": "OSF Risk", "status": "Active", "sector": "Assembly Line C", 
+         "air_temp": 302.1, "proc_temp": 314.0, "rpm": 1100, "torque": 65.0, "tool_wear": 195, "type_mapped": 0},
+        {"id": 11, "identifier": "PM-333", "sensor": "Normal", "status": "Active", "sector": "Assembly Line C", 
+         "air_temp": 299.5, "proc_temp": 310.5, "rpm": 1150, "torque": 60.0, "tool_wear": 90, "type_mapped": 0},
+        {"id": 12, "identifier": "HT-101", "sensor": "TWF Risk", "status": "Active", "sector": "Thermal Process", 
+         "air_temp": 305.0, "proc_temp": 325.0, "rpm": 800, "torque": 30.0, "tool_wear": 235, "type_mapped": 1},
+        {"id": 13, "identifier": "HT-102", "sensor": "Normal", "status": "Active", "sector": "Thermal Process", 
+         "air_temp": 300.0, "proc_temp": 315.0, "rpm": 850, "torque": 28.0, "tool_wear": 120, "type_mapped": 1},
+        {"id": 14, "identifier": "CV-901", "sensor": "Normal", "status": "Active", "sector": "Logistics Hub", 
+         "air_temp": 296.5, "proc_temp": 305.5, "rpm": 500, "torque": 20.0, "tool_wear": 30, "type_mapped": 0},
+        {"id": 15, "identifier": "CV-902", "sensor": "PWF Risk", "status": "Active", "sector": "Logistics Hub", 
+         "air_temp": 299.8, "proc_temp": 311.2, "rpm": 480, "torque": 75.0, "tool_wear": 160, "type_mapped": 0},
     ]
 
 from .ai.forecast_adapter import get_forecast_kpis
+from .ai.anomaly_detector import get_network_quality
 
 @app.get("/api/v1/forecast/kpis")
 async def get_forecast():
@@ -66,6 +87,15 @@ async def get_forecast():
         results = get_forecast_kpis()
         if "error" in results:
             raise HTTPException(status_code=500, detail=results["error"])
+        return results
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/v1/network/quality")
+async def get_network_quality_endpoint():
+    """ Returns the real-time AI Autoencoder power quality assessment """
+    try:
+        results = get_network_quality()
         return results
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -14,7 +14,7 @@ import {
     AlertCircle
 } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { getSensors, predictMaintenance, getForecastKpis } from '../utils/api';
+import { getSensors, predictMaintenance, getForecastKpis, getNetworkQuality } from '../utils/api';
 
 const chartData = [
     { time: '00:00', val: 210 }, { time: '04:00', val: 215 }, { time: '08:00', val: 205 },
@@ -26,6 +26,7 @@ const Sensors = () => {
     const [sensors, setSensors] = useState([]);
     const [selectedSensor, setSelectedSensor] = useState(null);
     const [forecastStats, setForecastStats] = useState(null);
+    const [networkQuality, setNetworkQuality] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const fetchMaintenance = async (sensor) => {
@@ -48,15 +49,19 @@ const Sensors = () => {
 
     const fetchData = async () => {
         try {
-            const [sensorsRes, forecastRes] = await Promise.all([
+            const [sensorsRes, forecastRes, networkRes] = await Promise.all([
                 getSensors(),
-                getForecastKpis()
+                getForecastKpis(),
+                getNetworkQuality()
             ]);
             setSensors(sensorsRes.data);
             if (forecastRes.data && forecastRes.data.stats) {
                 setForecastStats(forecastRes.data.stats);
             }
-            if (sensorsRes.data.length > 0) {
+            if (networkRes.data) {
+                setNetworkQuality(networkRes.data);
+            }
+            if (sensorsRes.data.length > 0 && !selectedSensor) {
                 const firstSensor = sensorsRes.data[0];
                 setSelectedSensor(firstSensor);
                 fetchMaintenance(firstSensor);
@@ -70,6 +75,8 @@ const Sensors = () => {
 
     useEffect(() => {
         fetchData();
+        const interval = setInterval(fetchData, 10000); // Poll every 10s for AE updates
+        return () => clearInterval(interval);
     }, []);
 
     const [maintenanceData, setMaintenanceData] = useState(null);
@@ -93,8 +100,8 @@ const Sensors = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
                     { label: 'Active Meters', value: sensors.length ? sensors.length.toLocaleString() : '...', change: '', icon: CheckCircle2, color: 'text-brand', bg: 'bg-brand/10' },
-                    { label: 'System Volatility', value: forecastStats ? `${forecastStats.volatility_24h} kW` : '...', change: '', icon: Activity, color: 'text-amber-500', bg: 'bg-amber-50' },
-                    { label: 'Anomaly Rate', value: forecastStats ? `${forecastStats.anomaly_rate_pct}%` : '...', change: '', icon: AlertCircle, color: 'text-rose-500', bg: 'bg-rose-50' },
+                    { label: 'Autoencoder Status', value: networkQuality ? networkQuality.status : '...', change: '', icon: Activity, color: networkQuality?.status === 'Normal' ? 'text-emerald-500' : 'text-amber-500', bg: networkQuality?.status === 'Normal' ? 'bg-emerald-50' : 'bg-amber-50' },
+                    { label: 'Anomaly Score (P95)', value: networkQuality ? networkQuality.score.toFixed(3) : '...', change: '', icon: AlertCircle, color: networkQuality?.score > 0.5 ? 'text-rose-500' : 'text-brand', bg: networkQuality?.score > 0.5 ? 'bg-rose-50' : 'bg-brand/10' },
                     { label: 'Grid Utilization', value: forecastStats ? `${forecastStats.utilization_pct}%` : '...', change: '', icon: Zap, color: 'text-blue-500', bg: 'bg-blue-50' },
                 ].map((kpi, i) => (
                     <div key={i} className="card flex items-center justify-between p-5">
@@ -328,6 +335,56 @@ const Sensors = () => {
                                     </div>
                                 </div>
                             </div>
+
+                            {/* New Signal Quality Diagnostics Panel */}
+                            {networkQuality && (
+                                <div className="space-y-4 pt-4 border-t border-slate-100">
+                                    <div className="flex justify-between items-center">
+                                        <h4 className="text-[10px] font-black uppercase tracking-widest text-gridz-muted">SIGNAL QUALITY DIAGNOSTICS</h4>
+                                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                            networkQuality.is_anomaly ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+                                        }`}>{networkQuality.type}</span>
+                                    </div>
+                                    <div className="space-y-3">
+                                        {[
+                                            { key: 'Voltage_V', label: 'Voltage', unit: 'V' },
+                                            { key: 'Current_A', label: 'Current', unit: 'A' },
+                                            { key: 'Power_kW', label: 'Active Power', unit: 'kW' },
+                                            { key: 'Power_Factor', label: 'Power Factor', unit: '' }
+                                        ].map(sig => {
+                                            const val = networkQuality.signals[sig.key];
+                                            const errCont = networkQuality.signal_contributions[sig.key] || 0;
+                                            
+                                            // Max historical error contribution approx 3.0 for normalization
+                                            const maxErrExpected = 3.0; 
+                                            const errPct = Math.min(100, Math.max(2, (errCont / maxErrExpected) * 100));
+                                            
+                                            // Determine color based on contribution
+                                            const barColor = errCont > 1.2 ? 'bg-rose-500' : (errCont > 0.6 ? 'bg-amber-400' : 'bg-emerald-400');
+                                            
+                                            return (
+                                                <div key={sig.key} className="space-y-1">
+                                                    <div className="flex justify-between items-end text-xs">
+                                                        <span className="font-medium text-slate-600">{sig.label}</span>
+                                                        <span className="font-mono font-bold text-slate-800">{val.toFixed(2)}{sig.unit}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div 
+                                                                className={`h-full ${barColor} transition-all duration-700`}
+                                                                style={{ width: `${errPct}%` }}
+                                                            ></div>
+                                                        </div>
+                                                        <span className="text-[9px] w-6 text-right text-slate-400 font-mono">
+                                                            {errCont.toFixed(2)}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
 
                             <button className="w-full btn-primary justify-center text-sm py-3 mt-4">
                                 Generate Service Ticket

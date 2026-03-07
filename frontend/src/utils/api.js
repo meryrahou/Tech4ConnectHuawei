@@ -14,5 +14,6 @@ export const predictMaintenance = (data) => api.post('/predict/maintenance', dat
 export const getOptimizationPropositions = () => api.get('/optimization/propositions');
 export const performOptimizationAction = (data) => api.post('/optimization/action', data);
 export const getForecastKpis = () => api.get('/forecast/kpis');
+export const getNetworkQuality = () => api.get('/network/quality');
 
 export default api;
