@@ -318,22 +318,62 @@ const Dashboard = () => {
                         ))}
                     </div>
 
-                    <div className="relative h-28 overflow-hidden rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100 group-hover:bg-amber-50/50 transition-colors duration-500">
-                        {/* Solar Panel Side Animation */}
-                        <div className="flex gap-4">
-                            {[0, 150, 300].map((delay) => (
-                                <div key={delay} className="relative">
-                                    <div className={`w-12 h-16 bg-slate-800 rounded-md border-2 border-slate-700 relative overflow-hidden shadow-lg animate-pulse`} style={{ animationDelay: `${delay}ms` }}>
-                                        {/* Grid lines of the panel */}
-                                        <div className="absolute inset-0 grid grid-cols-3 grid-rows-4 gap-0.5 p-0.5">
-                                            {Array.from({ length: 12 }).map((_, idx) => (
-                                                <div key={idx} className="bg-blue-600/30 rounded-[1px]"></div>
+                    <div className="relative h-44 overflow-hidden rounded-2xl bg-gradient-to-b from-sky-50 to-slate-200 border border-slate-200 flex flex-col justify-end items-center group/roof">
+                        
+                        {/* Factory Roof Surface (Perspective) */}
+                        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-b from-slate-200/80 to-slate-300 border-t border-slate-300" 
+                             style={{ transformOrigin: 'bottom', transform: 'perspective(600px) rotateX(60deg)' }}>
+                            {/* Seamless Metal Roof Lines */}
+                            <div className="absolute inset-0 opacity-40" 
+                                 style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(0,0,0,0.10) 39px, rgba(0,0,0,0.15) 40px)' }}></div>
+                        </div>
+
+                        {/* Sun in the Sky */}
+                        <div className="absolute top-4 left-6 text-amber-400/80 drop-shadow-[0_0_15px_rgba(251,191,36,0.8)]">
+                            <Sun size={28} className="animate-spin-slow" />
+                        </div>
+
+                        {/* Solar Array on A-Frames */}
+                        <div className="relative z-10 flex gap-6 mb-8 perspective-1000">
+                            {[0, 1, 2].map((i) => (
+                                <div key={i} className="relative w-20 h-28 transform transition-transform duration-500 hover:-translate-y-2">
+                                    {/* Back Shadow */}
+                                    <div className="absolute -bottom-3 left-1 right-1 h-3 bg-black/20 blur-[4px]"></div>
+
+                                    {/* Support Brackets (A-frames) - Back Leg */}
+                                    <div className="absolute -bottom-2 left-3 w-1 h-8 bg-slate-400 border-r border-slate-500 shadow-sm" style={{ transformOrigin: 'bottom', transform: 'skewX(20deg)' }}></div>
+                                    <div className="absolute -bottom-2 right-3 w-1 h-8 bg-slate-400 border-r border-slate-500 shadow-sm" style={{ transformOrigin: 'bottom', transform: 'skewX(20deg)' }}></div>
+                                    
+                                    {/* Front Leg */}
+                                    <div className="absolute -bottom-1 left-2 w-1 h-4 bg-slate-300 border-r border-slate-400 shadow-sm" style={{ transformOrigin: 'bottom', transform: 'skewX(-10deg)' }}></div>
+                                    <div className="absolute -bottom-1 right-2 w-1 h-4 bg-slate-300 border-r border-slate-400 shadow-sm" style={{ transformOrigin: 'bottom', transform: 'skewX(-10deg)' }}></div>
+
+                                    {/* Main Panel Frame */}
+                                    <div className="absolute inset-0 bg-slate-800 rounded-[2px] border-[2px] border-slate-300 shadow-[0_8px_16px_rgba(0,0,0,0.4)] overflow-hidden" 
+                                         style={{ transformOrigin: 'top', transform: 'rotateX(35deg)' }}>
+                                        {/* Solar Cell Grid */}
+                                        <div className="absolute inset-0 grid grid-cols-4 grid-rows-6 gap-[1px] p-[1px] bg-slate-950">
+                                            {Array.from({ length: 24 }).map((_, idx) => (
+                                                <div key={idx} className="bg-gradient-to-br from-[#0f172a] to-[#1e3a8a] relative overflow-hidden">
+                                                    {/* Cell Busbars (Silver lines) */}
+                                                    <div className="absolute inset-0 flex justify-evenly opacity-30">
+                                                        <div className="w-[1px] h-full bg-slate-300"></div>
+                                                        <div className="w-[1px] h-full bg-slate-300"></div>
+                                                        <div className="w-[1px] h-full bg-slate-300"></div>
+                                                    </div>
+                                                </div>
                                             ))}
                                         </div>
-                                        {/* Solar Ray Reflection */}
-                                        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer" style={{ animationDelay: `${delay}ms` }}></div>
+                                        {/* Ambient Sky Reflection */}
+                                        <div className="absolute inset-0 bg-gradient-to-b from-sky-200/20 to-transparent"></div>
+                                        {/* Animated Glare Sweep */}
+                                        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent -translate-x-full animate-shimmer" style={{ animationDelay: `${i * 200}ms` }}></div>
+                                        
+                                        {/* Huawei Branding Micro-detail */}
+                                        <div className="absolute bottom-1 right-2 opacity-60 select-none">
+                                            <span className="text-white font-black tracking-tighter text-[6px]">HUAWEI</span>
+                                        </div>
                                     </div>
-                                    <Sun className="absolute -top-2 -right-2 text-amber-500 animate-spin-slow" size={12} />
                                 </div>
                             ))}
                         </div>

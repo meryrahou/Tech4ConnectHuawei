@@ -51,6 +51,24 @@
   @apply bg-rose-500;
 }
 
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-200%) skewX(-30deg); }
+  100% { transform: translateX(200%) skewX(-30deg); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
 .animate-wave {
   animation: wave 4s linear infinite;
 }
