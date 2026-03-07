@@ -23,10 +23,10 @@ Thumbs.db
 # Archives / zip files (data should be unpacked into data/ folder)
 *.zip
 
-# Large binary model files
-models/*.joblib
-models/*.pkl
-models/*.h5
+# Large binary model files (tracked for deployment)
+# models/*.joblib
+# models/*.pkl
+# models/*.h5
 
 # Scratch / temp extraction scripts
 *_extracted.py

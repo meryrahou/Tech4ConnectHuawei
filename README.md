@@ -14,7 +14,13 @@ Tech4ConnectHuawei/
 │   └── reference/                             ← Inspiration notebooks (reference only)
 │
 ├── data/
-│   └── predictive_maintenance.csv             ← AI4I 2020 dataset
+│   ├── predictive_maintenance.csv             ← AI4I 2020 dataset
+│   └── Second_dataset.csv                     ← Duplicate dataset
+│
+├── models/
+│   ├── cox_model.pkl                          ← Trained Survival model
+│   ├── stacking_model.joblib                  ← Trained Failure Mode model
+│   └── scaler.joblib                          ← Fitted Scaler
 │
 ├── docs/
 │   └── Task.md                                ← Project task breakdown
@@ -40,6 +46,33 @@ jupyter notebook notebooks/predictive-maintenance-Model04.ipynb
 
 ---
 
+## Models & Deployment
+
+The trained models are serialized in the `models/` directory for use in the FastAPI backend or dashboard.
+
+| File                           | Library  | Purpose                                           |
+| :----------------------------- | :------- | :------------------------------------------------ |
+| `models/cox_model.pkl`         | `pickle` | Survival / Remaining Useful Life (Cox PH)         |
+| `models/stacking_model.joblib` | `joblib` | Failure Mode Classification (Stacking Meta-Model) |
+| `models/scaler.joblib`         | `joblib` | Input feature scaling                             |
+
+### How to Load
+
+```python
+import joblib
+import pickle
+
+# Load classifier & scaler
+stacker = joblib.load('models/stacking_model.joblib')
+scaler = joblib.load('models/scaler.joblib')
+
+# Load Cox model
+with open('models/cox_model.pkl', 'rb') as f:
+    cph = pickle.load(f)
+```
+
+---
+
 ## What the Notebook Does
 
 | Phase       | Description                                                                                        |
@@ -51,16 +84,6 @@ jupyter notebook notebooks/predictive-maintenance-Model04.ipynb
 | **Phase 5** | 8-model competition + Stacking meta-classifier → **Failure Mode** classification (TWF/HDF/PWF/OSF) |
 | **Phase 6** | Confusion matrix + feature importances                                                             |
 | **Phase 7** | Summary tables + 5 live test cases with predictions                                                |
-
----
-
-## Models
-
-| Model                                         | Type                   | Output                           |
-| :-------------------------------------------- | :--------------------- | :------------------------------- |
-| Cox Proportional Hazards                      | Survival Analysis      | Survival curve per machine (RUL) |
-| LightGBM / XGBoost / Random Forest + 5 others | Multi-class Classifier | Failure mode probability         |
-| Stacking Meta-Classifier (LGBM + RFC → LR)    | Ensemble               | Final: TWF / HDF / PWF / OSF     |
 
 ---
 
