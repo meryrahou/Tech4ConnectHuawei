@@ -136,7 +136,7 @@ const Optimization = () => {
                         {[
                             { title: 'High consumption detected in Sector 3', time: '2 min ago', type: 'alert' },
                             { title: 'Transformer T-042 offline', time: '2 min ago', type: 'alert' },
-                            { title: 'Solar production exceeding forecast by 15%', time: '2 min ago', type: 'resolved', user: 'Nibras' },
+                            { title: 'Solar production exceeding forecast by 15%', time: '2 min ago', type: 'resolved', user: 'Admin' },
                         ].map((action, i) => (
                             <div key={i} className="p-3 rounded-xl border border-gridz-border space-y-2 hover:border-brand/40 transition-colors group bg-white shadow-sm">
                                 <p className="text-[11px] font-bold leading-tight group-hover:text-brand transition-colors flex items-start gap-2">

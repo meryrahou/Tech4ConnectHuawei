@@ -55,6 +55,21 @@ async def get_sensors():
          "air_temp": 298.0, "proc_temp": 309.5, "rpm": 1490, "torque": 42.0, "tool_wear": 250, "type_mapped": 0},
     ]
 
+from .ai.forecast_adapter import get_forecast_kpis
+
+@app.get("/api/v1/forecast/kpis")
+async def get_forecast():
+    """
+    Returns the deeply calculated KPI data from the AI Smart Grid Forecasting model.
+    """
+    try:
+        results = get_forecast_kpis()
+        if "error" in results:
+            raise HTTPException(status_code=500, detail=results["error"])
+        return results
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/api/v1/alerts")
 async def get_alerts():
     return [

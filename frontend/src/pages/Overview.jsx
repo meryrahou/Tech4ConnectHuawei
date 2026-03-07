@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     TrendingUp,
     TrendingDown,
@@ -10,31 +10,50 @@ import {
     Filter,
     Plus,
     FileText,
-    Clock
+    Clock,
+    Activity
 } from 'lucide-react';
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     BarChart, Bar, Cell, PieChart, Pie
 } from 'recharts';
-
-const data = [
-    { time: '09:00', consumption: 6.40, injected: 4.5, grid: 1.90, forecast: null },
-    { time: '09:30', consumption: 6.28, injected: 4.8, grid: 1.48, forecast: null },
-    { time: '10:00', consumption: 6.33, injected: 4.2, grid: 2.13, forecast: null },
-    { time: '10:30', consumption: 6.21, injected: 3.9, grid: 2.31, forecast: null },
-    { time: '11:00', consumption: 6.13, injected: 4.0, grid: 2.13, forecast: null },
-    // Real-time spike
-    { time: '11:30', consumption: 10.72, injected: 1.2, grid: 9.52, forecast: 10.72 }, 
-    // AI Forecast predictions 
-    { time: '12:00', consumption: null, injected: 4.1, grid: null, forecast: 6.35 },
-    { time: '12:30', consumption: null, injected: 4.2, grid: null, forecast: 6.34 },
-    { time: '13:00', consumption: null, injected: 4.5, grid: null, forecast: 6.35 },
-    { time: '13:30', consumption: null, injected: 4.8, grid: null, forecast: 6.34 },
-    { time: '14:00', consumption: null, injected: 5.0, grid: null, forecast: 6.34 },
-    { time: '14:30', consumption: null, injected: 4.9, grid: null, forecast: 6.34 },
-];
+import { getForecastKpis } from '../utils/api';
 
 const Dashboard = () => {
+    const [aiData, setAiData] = useState({
+        stats: null,
+        chart_data: [],
+        alerts: [],
+        loading: true,
+        error: null
+    });
+
+    useEffect(() => {
+        const fetchForecast = async () => {
+            try {
+                const response = await getForecastKpis();
+                setAiData({
+                    stats: response.data.stats,
+                    chart_data: response.data.chart_data,
+                    alerts: response.data.alerts,
+                    loading: false,
+                    error: null
+                });
+            } catch (err) {
+                console.error("Error fetching AI forecast:", err);
+                setAiData(prev => ({ ...prev, loading: false, error: "Failed to load AI Forecast" }));
+            }
+        };
+        
+        // Fetch immediately on mount
+        fetchForecast();
+
+        // Set up a polling interval every 30 seconds to simulate a live data feed
+        const intervalId = setInterval(fetchForecast, 30000);
+
+        // Cleanup the interval when the component unmounts
+        return () => clearInterval(intervalId);
+    }, []);
     return (
         <div className="space-y-8 animate-in fade-in duration-700">
             {/* Top Header Section */}
@@ -135,14 +154,14 @@ const Dashboard = () => {
                             <div className="mt-4 pt-4 border-t border-gridz-border">
                                 <div className="flex justify-between text-xs mb-2">
                                     <span className="font-semibold text-gridz-text">Total Factory Load</span>
-                                    <span className="font-bold text-brand">62.4%</span>
+                                    <span className="font-bold text-brand">{aiData.stats ? aiData.stats.utilization_pct : '...'}%</span>
                                 </div>
                                 <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                    <div className="h-full bg-brand w-[62%]"></div>
+                                    <div className="h-full bg-brand transition-all duration-1000" style={{ width: `${aiData.stats ? aiData.stats.utilization_pct : 0}%` }}></div>
                                 </div>
                                 <div className="flex justify-between mt-2 text-[10px] text-gridz-muted">
-                                    <span>480 kW Current</span>
-                                    <span>800 kW Capacity</span>
+                                    <span>{aiData.stats ? aiData.stats.current_load : '...'} kW Current</span>
+                                    <span>12.0 kW Capacity</span>
                                 </div>
                             </div>
                         </div>
@@ -180,24 +199,32 @@ const Dashboard = () => {
                             </div>
                         </div>
                         <div className="h-[250px] w-full">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart data={data}>
-                                    <defs>
-                                        <linearGradient id="colorCons" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#4ADE80" stopOpacity={0.1} />
-                                            <stop offset="95%" stopColor="#4ADE80" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                    <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
-                                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
-                                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                                    <Area type="monotone" dataKey="consumption" name="Actual Load (kW)" stroke="#4ADE80" fillOpacity={1} fill="url(#colorCons)" strokeWidth={3} connectNulls />
-                                    <Area type="monotone" dataKey="forecast" name="AI Forecast (kW)" stroke="#F59E0B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
-                                    <Area type="monotone" dataKey="injected" name="Renewable (kW)" stroke="#8B5CF6" fill="none" strokeWidth={2} />
-                                    <Area type="monotone" dataKey="grid" name="Grid Draw (kW)" stroke="#64748B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
-                                </AreaChart>
-                            </ResponsiveContainer>
+                            {aiData.loading ? (
+                                <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                                    <div className="w-8 h-8 border-4 border-slate-200 border-t-brand rounded-full animate-spin mb-4"></div>
+                                    <p className="text-sm font-semibold animate-pulse">Running AI Auto-regressive Forecast...</p>
+                                    <p className="text-xs mt-2 text-slate-300">Processing sliding windows on CPU</p>
+                                </div>
+                            ) : (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={aiData.chart_data}>
+                                        <defs>
+                                            <linearGradient id="colorCons" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#4ADE80" stopOpacity={0.1} />
+                                                <stop offset="95%" stopColor="#4ADE80" stopOpacity={0} />
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                        <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                                        <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+                                        <Area type="monotone" dataKey="consumption" name="Actual Load (kW)" stroke="#4ADE80" fillOpacity={1} fill="url(#colorCons)" strokeWidth={3} connectNulls />
+                                        <Area type="monotone" dataKey="forecast" name="AI Forecast (kW)" stroke="#F59E0B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
+                                        <Area type="monotone" dataKey="injected" name="Renewable (kW)" stroke="#8B5CF6" fill="none" strokeWidth={2} connectNulls />
+                                        <Area type="monotone" dataKey="grid" name="Grid Draw (kW)" stroke="#64748B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            )}
                         </div>
                         <div className="flex gap-6 mt-4">
                             {[
@@ -224,24 +251,28 @@ const Dashboard = () => {
                             <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">Live</span>
                         </div>
                         <div className="space-y-4">
-                            {[
-                                { icon: AlertCircle, title: 'Expected Peak Approaching', desc: '11.60 kW forecast at 18:00', target: 'AI Horizon: +6h', color: 'text-amber-500', bg: 'bg-amber-50' },
-                                { icon: TrendingUp, title: 'High Volatility Detected', desc: '3.197 kW variance over 24h', target: 'Real-time Analytics', color: 'text-rose-500', bg: 'bg-rose-50' },
-                                { icon: Zap, title: 'Grid Capacity Alert', desc: 'Current utilization at 89.4%', target: 'System Load', color: 'text-rose-600', bg: 'bg-rose-50' },
-                                { icon: AlertCircle, title: 'Load Ramp Spike', desc: '+0.630 kW/step detected', target: 'Real-time Metrics', color: 'text-amber-500', bg: 'bg-amber-50' },
-                            ].map((alert, i) => (
-                                <div key={i} className="flex gap-3 items-start p-3 rounded-xl border border-gridz-border">
-                                    <div className={`p-2 rounded-lg ${alert.bg} ${alert.color}`}>
-                                        <alert.icon size={18} />
-                                    </div>
-                                    <div className="flex-1">
-                                        <p className="text-xs font-bold leading-tight">{alert.title}</p>
-                                        <p className="text-[10px] text-slate-500 mt-1">{alert.desc}</p>
-                                        <p className="text-[9px] font-medium text-brand mt-1 uppercase tracking-wider">{alert.target}</p>
-                                    </div>
-                                    <button className="text-[10px] font-bold text-gridz-text hover:underline">See more &gt;</button>
-                                </div>
-                            ))}
+                            {aiData.loading ? (
+                                <div className="text-center text-xs text-slate-400 py-4 animate-pulse">Analyzing grid metrics...</div>
+                            ) : aiData.alerts && aiData.alerts.length > 0 ? (
+                                aiData.alerts.map((alert, i) => {
+                                    const Icon = alert.icon === 'AlertCircle' ? AlertCircle : (alert.icon === 'TrendingUp' ? TrendingUp : Zap);
+                                    return (
+                                        <div key={i} className="flex gap-3 items-start p-3 rounded-xl border border-gridz-border">
+                                            <div className={`p-2 rounded-lg ${alert.bg} ${alert.color}`}>
+                                                <Icon size={18} />
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="text-xs font-bold leading-tight">{alert.title}</p>
+                                                <p className="text-[10px] text-slate-500 mt-1">{alert.desc}</p>
+                                                <p className="text-[9px] font-medium text-brand mt-1 uppercase tracking-wider">{alert.target}</p>
+                                            </div>
+                                            <button className="text-[10px] font-bold text-gridz-text hover:underline">See more &gt;</button>
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <div className="text-center text-xs text-slate-400 py-4">No critical alerts detected by AI.</div>
+                            )}
                         </div>
                     </div>
 
@@ -308,8 +339,10 @@ const Dashboard = () => {
                             <p className="text-xs text-gridz-muted">Powered by Huawei FusionSolar™ Smart String Inverters & ESS</p>
                         </div>
                         <div className="flex items-end gap-2">
-                            <span className="text-xs text-gridz-muted uppercase font-bold tracking-wider">Daily Yield</span>
-                            <p className="text-2xl font-black text-brand">145.2 MWh</p>
+                            <span className="text-xs text-gridz-muted uppercase font-bold tracking-wider">Total Output</span>
+                            <p className="text-2xl font-black text-brand">
+                                {aiData.stats ? aiData.stats.total_energy_kwh.toLocaleString() : '...'} kWh
+                            </p>
                         </div>
                     </div>
 

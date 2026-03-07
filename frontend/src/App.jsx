@@ -82,7 +82,7 @@ const Layout = () => {
           </button>
           <div className="flex items-center gap-3 pl-2 ml-2 border-l border-slate-200">
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-semibold text-gridz-text">Nibras Bouzidi</p>
+              <p className="text-sm font-semibold text-gridz-text">User Admin</p>
               <p className="text-[10px] text-brand font-medium">Administrator</p>
             </div>
             <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border-2 border-white shadow-sm">
