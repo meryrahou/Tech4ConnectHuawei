@@ -107,8 +107,8 @@ const Dashboard = () => {
                 {/* Left Column - Main Content (Map & Forecast) */}
                 <div className="lg:col-span-8 space-y-6">
                     {/* Global Operations Hub / Factory Floor Card */}
-                    <div className="card bg-white border border-slate-200 shadow-xl group">
-                        <div className="flex justify-between items-center mb-6 px-2">
+                    <div className="card bg-white border border-slate-200 shadow-xl group flex flex-col min-h-[700px]">
+                        <div className="flex justify-between items-center mb-6 px-4 py-2 border-b border-slate-50 relative z-20 bg-white rounded-t-2xl">
                             <div>
                                 <h3 className="font-bold text-lg text-slate-800 tracking-tight">
                                     {viewMode === 'global' ? 'Global Operations Hub' : 'Factory Floor Digital Twin'}
@@ -117,32 +117,34 @@ const Dashboard = () => {
                                     {viewMode === 'global' ? 'Geographical Site Distribution' : 'Spatial Energy & Status Tracking'}
                                 </p>
                             </div>
-                            {viewMode === 'spatial' && (
-                                <button 
-                                    onClick={() => setViewMode('global')}
-                                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] font-black uppercase tracking-tighter hover:bg-slate-50 transition-all flex items-center gap-1.5"
-                                >
-                                    <ArrowRight size={12} className="rotate-180" />
-                                    Back to Hub
-                                </button>
-                            )}
-                            <div className="flex gap-2">
-                                <div className="flex items-center gap-1">
-                                    <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Optimal</span>
-                                </div>
-                                <div className="flex items-center gap-1 pl-2">
-                                    <div className="w-2 h-2 rounded-full bg-amber-400"></div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Warning</span>
-                                </div>
-                                <div className="flex items-center gap-1 pl-2">
-                                    <div className="w-2 h-2 rounded-full bg-rose-500"></div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Critical</span>
+                            <div className="flex items-center gap-4">
+                                {viewMode === 'spatial' && (
+                                    <button 
+                                        onClick={() => setViewMode('global')}
+                                        className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-black uppercase tracking-tighter hover:bg-slate-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-sm"
+                                    >
+                                        <ArrowRight size={14} className="rotate-180" />
+                                        Back to Hub
+                                    </button>
+                                )}
+                                <div className="flex gap-3 bg-slate-50/50 px-3 py-2 rounded-xl border border-slate-100">
+                                    <div className="flex items-center gap-1.5">
+                                        <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]"></div>
+                                        <span className="text-[10px] font-black text-slate-500 uppercase">Optimal</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+                                        <div className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.3)]"></div>
+                                        <span className="text-[10px] font-black text-slate-500 uppercase">Warning</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+                                        <div className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.3)]"></div>
+                                        <span className="text-[10px] font-black text-slate-500 uppercase">Critical</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex-1 relative min-h-[500px] rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
+                        <div className="relative h-[600px] rounded-b-2xl overflow-hidden bg-slate-50/30">
                             {viewMode === 'global' ? (
                                 /* GEOGRAPHICAL MAP VIEW */
                                 <div className="relative w-full h-full animate-in fade-in zoom-in-100 duration-1000">
@@ -174,26 +176,26 @@ const Dashboard = () => {
                                         className="absolute inset-0 bg-[#F9F7F2] bg-contain bg-center bg-no-repeat opacity-80"
                                         style={{ backgroundImage: 'url("/assets/factory_blueprint.png")' }}
                                     ></div>
-                                    <div className="absolute inset-0 p-8">
+                                    <div className="absolute inset-0">
                                         {[
-                                            { id: 'M-101', type: 'CNC', top: '35%', left: '15%', status: 'Optimal', load: 3.2, icon: Settings },
-                                            { id: 'M-102', type: 'CNC', top: '50%', left: '15%', status: 'Optimal', load: 1.5, icon: Settings },
+                                            { id: 'M-101', type: 'CNC', top: '25%', left: '15%', status: 'Optimal', load: 3.2, icon: Settings },
+                                            { id: 'M-102', type: 'CNC', top: '45%', left: '15%', status: 'Optimal', load: 1.5, icon: Settings },
                                             { id: 'M-103', type: 'CNC', top: '65%', left: '15%', status: 'Warning', load: 4.8, icon: Settings },
-                                            { id: 'M-104', type: 'ARM', top: '35%', left: '40%', status: 'Optimal', load: 0.8, icon: Layers },
-                                            { id: 'M-105', type: 'ARM', top: '35%', left: '55%', status: 'Critical', load: 6.2, icon: Layers },
-                                            { id: 'M-106', type: 'ARM', top: '50%', left: '40%', status: 'Optimal', load: 0.9, icon: Layers },
-                                            { id: 'M-107', type: 'ARM', top: '50%', left: '55%', status: 'Optimal', load: 0.7, icon: Layers },
+                                            { id: 'M-104', type: 'ARM', top: '25%', left: '35%', status: 'Optimal', load: 0.8, icon: Layers },
+                                            { id: 'M-105', type: 'ARM', top: '25%', left: '50%', status: 'Critical', load: 6.2, icon: Layers },
+                                            { id: 'M-106', type: 'ARM', top: '45%', left: '35%', status: 'Optimal', load: 0.9, icon: Layers },
+                                            { id: 'M-107', type: 'ARM', top: '45%', left: '50%', status: 'Optimal', load: 0.7, icon: Layers },
                                             { id: 'M-108', type: 'SRV', top: '75%', left: '42%', status: 'Warning', load: 2.4, icon: Cpu },
                                             { id: 'M-109', type: 'SRV', top: '88%', left: '42%', status: 'Optimal', load: 1.1, icon: Cpu },
                                             { id: 'M-110', type: 'SRV', top: '75%', left: '58%', status: 'Optimal', load: 1.3, icon: Cpu },
                                             { id: 'M-111', type: 'SRV', top: '88%', left: '58%', status: 'Optimal', load: 1.2, icon: Cpu },
-                                            { id: 'M-112', type: 'LAB', top: '38%', left: '75%', status: 'Optimal', load: 0.4, icon: Activity },
+                                            { id: 'M-112', type: 'LAB', top: '30%', left: '75%', status: 'Optimal', load: 0.4, icon: Activity },
                                             { id: 'M-113', type: 'LAB', top: '55%', left: '75%', status: 'Optimal', load: 0.5, icon: Activity },
-                                            { id: 'M-114', type: 'PKG', top: '85%', left: '28%', status: 'Optimal', load: 2.1, icon: Zap },
-                                            { id: 'M-115', type: 'PKG', top: '85%', left: '12%', status: 'Warning', load: 3.8, icon: Zap },
-                                            { id: 'M-116', type: 'CNC', top: '72%', left: '82%', status: 'Optimal', load: 2.5, icon: Settings },
-                                            { id: 'M-117', type: 'CNC', top: '88%', left: '82%', status: 'Optimal', load: 2.2, icon: Settings },
-                                            { id: 'M-118', type: 'HVAC', top: '40%', left: '88%', status: 'Critical', load: 8.5, icon: Wind }
+                                            { id: 'M-114', type: 'PKG', top: '85%', left: '25%', status: 'Optimal', load: 2.1, icon: Zap },
+                                            { id: 'M-115', type: 'PKG', top: '85%', left: '10%', status: 'Warning', load: 3.8, icon: Zap },
+                                            { id: 'M-116', type: 'CNC', top: '75%', left: '85%', status: 'Optimal', load: 2.5, icon: Settings },
+                                            { id: 'M-117', type: 'CNC', top: '90%', left: '85%', status: 'Optimal', load: 2.2, icon: Settings },
+                                            { id: 'M-118', type: 'HVAC', top: '35%', left: '88%', status: 'Critical', load: 8.5, icon: Wind }
                                         ].map((m) => {
                                             const MacIcon = m.icon;
                                             const color = m.status === 'Optimal' ? 'emerald' : m.status === 'Warning' ? 'amber' : 'rose';
