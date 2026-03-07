@@ -14,6 +14,11 @@ export const predictMaintenance = (data) => api.post('/predict/maintenance', dat
 export const getOptimizationPropositions = () => api.get('/optimization/propositions');
 export const performOptimizationAction = (data) => api.post('/optimization/action', data);
 export const getForecastKpis = () => api.get('/forecast/kpis');
-export const getNetworkQuality = () => api.get('/network/quality');
+export const getNetworkQuality = (data) => {
+    // If specific machine telemetry is passed, POST it to evaluate that exact machine
+    if (data) return api.post('/network/quality', data);
+    // Otherwise GET generic grid-level quality for the Dashboard Overview
+    return api.get('/network/quality');
+};
 
 export default api;

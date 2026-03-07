@@ -108,8 +108,11 @@ def get_test_data():
     _df_test = df_raw.iloc[int(n * 0.85):].copy().reset_index(drop=True)
     return _df_test
 
-def get_network_quality():
-    """ Runs inference on a sliding window of the dataset based on current time (similar to forecast_adapter) """
+def get_network_quality(custom_data=None):
+    """ Runs inference on a sliding window of the dataset based on current time.
+        If custom_data is provided, it replaces the final timestep to evaluate
+        specific machine telemetry passing through the network layer.
+    """
     model, scaler, ckpt = load_ae_model()
     df = get_test_data()
     
@@ -126,8 +129,15 @@ def get_network_quality():
     mins = now.hour * 60 + now.minute
     step_idx = (mins * 2) % (len(df) - seq) # 2 steps per minute to move faster through data
     
-    df_slice = df.iloc[step_idx : step_idx + seq]
+    # Grab the sequence window baseline structure
+    df_slice = df.iloc[step_idx : step_idx + seq].copy()
     
+    # Inject Custom Data into the last timestep of the sequence
+    if custom_data is not None:
+        for key in custom_data:
+            if key in df_slice.columns:
+                df_slice.iloc[-1, df_slice.columns.get_loc(key)] = custom_data[key]
+                
     X_raw = df_slice[signals].ffill().fillna(0).values.astype(np.float32)
     X_sc  = scaler.transform(X_raw)
     X_win = np.expand_dims(X_sc, axis=0)

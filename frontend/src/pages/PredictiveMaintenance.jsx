@@ -42,6 +42,19 @@ const Sensors = () => {
             };
             const res = await predictMaintenance(payload);
             setMaintenanceData(res.data);
+            
+            // Map the machine's live variables to approximate electrical signals for the Autoencoder Diagnostics
+            // (Simulating how mechanical stress correlates with power draw variations for the UI demo)
+            const electricalPayload = {
+                Voltage_V: 230 + (sensor.torque * 0.05), // Torque spikes slightly affect local voltage drop
+                Current_A: 15 + (sensor.rpm * 0.01),      // Higher RPM draws more current
+                Power_kW: 3.5 + (sensor.torque * 0.02),  // Power correlates with torque load
+                Power_Factor: Math.max(0.7, 0.95 - (sensor.tool_wear * 0.001)) // Wear slightly degrades efficiency
+            };
+            
+            const reqNetwork = await getNetworkQuality(electricalPayload);
+            setNetworkQuality(reqNetwork.data);
+
         } catch (e) {
             console.error("Maintenance Predict Error", e);
         }
@@ -49,10 +62,9 @@ const Sensors = () => {
 
     const fetchData = async () => {
         try {
-            const [sensorsRes, forecastRes, networkRes] = await Promise.all([
+            const [sensorsRes, forecastRes] = await Promise.all([
                 getSensors(),
-                getForecastKpis(),
-                getNetworkQuality()
+                getForecastKpis()
             ]);
             setSensors(sensorsRes.data);
             if (forecastRes.data && forecastRes.data.stats) {
@@ -61,10 +73,18 @@ const Sensors = () => {
             if (networkRes.data) {
                 setNetworkQuality(networkRes.data);
             }
-            if (sensorsRes.data.length > 0 && !selectedSensor) {
-                const firstSensor = sensorsRes.data[0];
-                setSelectedSensor(firstSensor);
-                fetchMaintenance(firstSensor);
+            if (sensorsRes.data.length > 0) {
+                if (!selectedSensor) {
+                    const firstSensor = sensorsRes.data[0];
+                    setSelectedSensor(firstSensor);
+                    fetchMaintenance(firstSensor);
+                } else {
+                    // Find the updated version of the currently selected machine so the UI doesn't jump
+                    const updatedSensor = sensorsRes.data.find(s => s.identifier === selectedSensor.identifier) || sensorsRes.data[0];
+                    setSelectedSensor(updatedSensor);
+                    // Re-trigger the ML panel with the newly polled telemetry
+                    fetchMaintenance(updatedSensor);
+                }
             }
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -167,13 +187,8 @@ const Sensors = () => {
                             </thead>
                             <tbody className="divide-y divide-gridz-border">
                                 {sensors.map((sensor, i) => {
-                                    // Matching backend logic for initial representation in table
-                                    // Healthy (>70%), Warning (30-70%), Failing (<30%)
-                                    let health = 'Healthy';
-                                    if (sensor.identifier === 'SR-224') health = 'Failing';
-                                    if (sensor.identifier === 'RB-012') health = 'Failing';
-                                    if (sensor.identifier === 'CP-401') health = 'Healthy';
-                                    if (sensor.identifier === 'SM-1003') health = 'Healthy';
+                                    // Directly pull the live ML evaluation from the backend pulse
+                                    const health = sensor.ml_health || 'Healthy';
                                     
                                     const healthColor = health === 'Healthy' ? 'bg-emerald-100 text-emerald-700' : (health === 'Warning' ? 'bg-amber-100 text-amber-600' : 'bg-rose-100 text-rose-700');
                                     
@@ -199,7 +214,7 @@ const Sensors = () => {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col">
-                                                    <span className={`font-bold ${sensor.tool_wear > 200 ? 'text-rose-500' : 'text-brand'}`}>{sensor.tool_wear} / 250</span>
+                                                    <span className={`font-bold ${health === 'Failing' ? 'text-rose-500' : health === 'Warning' ? 'text-amber-500' : 'text-emerald-500'}`}>{sensor.tool_wear} / 250</span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
