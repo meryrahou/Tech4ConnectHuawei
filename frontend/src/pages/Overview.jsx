@@ -11,13 +11,22 @@ import {
     Plus,
     FileText,
     Clock,
-    Activity
+    Activity,
+    Settings,
+    Layers,
+    Cpu
 } from 'lucide-react';
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     BarChart, Bar, Cell, PieChart, Pie
 } from 'recharts';
 import { getForecastKpis, getNetworkQuality } from '../utils/api';
+
+const SITES = {
+    'algiers': { id: 'algiers', name: 'Algiers Innovation Hub', lat: 36.75, lng: 3.05, status: 'Optimal' },
+    'djelfa': { id: 'djelfa', name: 'Djelfa Solar Farm', lat: 34.67, lng: 3.25, status: 'Warning' },
+    'biskra': { id: 'biskra', name: 'Biskra Energy Port', lat: 34.85, lng: 5.73, status: 'Optimal' }
+};
 
 const Dashboard = () => {
     const [aiData, setAiData] = useState({
@@ -62,10 +71,14 @@ const Dashboard = () => {
         // Cleanup the interval when the component unmounts
         return () => clearInterval(intervalId);
     }, []);
+
+    const [viewMode, setViewMode] = useState('global'); // 'global' or 'spatial'
+    const [selectedSite, setSelectedSite] = useState(SITES['algiers']);
+
     // Derived gauge state — single source of truth for CO2 card
     const util = aiData.stats ? aiData.stats.utilization_pct : 0;
-    const badgeClass = util > 85 ? 'bg-rose-500 shadow-rose-200' : util > 60 ? 'bg-amber-500 shadow-amber-200' : 'bg-emerald-500 shadow-emerald-200';
-    const badgeLabel = util > 85 ? 'Danger' : util > 60 ? 'Warning' : 'Safe';
+    const badgeClass = util > 85 ? 'bg-orange-600 shadow-orange-200' : util > 60 ? 'bg-amber-500 shadow-amber-200' : 'bg-emerald-500 shadow-emerald-200';
+    const badgeLabel = util > 85 ? 'High Load' : util > 60 ? 'Warning' : 'Safe';
 
     return (
         <div className="space-y-8 animate-in fade-in duration-700">
@@ -91,155 +104,137 @@ const Dashboard = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Left Column - Map & Analysis */}
+                {/* Left Column - Main Content (Map & Forecast) */}
                 <div className="lg:col-span-8 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Factory Micro-grid Card */}
-                        <div className="card h-full min-h-[400px] flex flex-col relative overflow-hidden group">
-                            <div className="flex justify-between items-center mb-6">
-                                <div>
-                                    <h3 className="font-bold text-lg">Factory Micro-grid</h3>
-                                    <p className="text-[10px] text-gridz-muted">Real-time machine performance</p>
+                    {/* Global Operations Hub / Factory Floor Card */}
+                    <div className="card bg-white border border-slate-200 shadow-xl group">
+                        <div className="flex justify-between items-center mb-6 px-2">
+                            <div>
+                                <h3 className="font-bold text-lg text-slate-800 tracking-tight">
+                                    {viewMode === 'global' ? 'Global Operations Hub' : 'Factory Floor Digital Twin'}
+                                </h3>
+                                <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+                                    {viewMode === 'global' ? 'Geographical Site Distribution' : 'Spatial Energy & Status Tracking'}
+                                </p>
+                            </div>
+                            {viewMode === 'spatial' && (
+                                <button 
+                                    onClick={() => setViewMode('global')}
+                                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] font-black uppercase tracking-tighter hover:bg-slate-50 transition-all flex items-center gap-1.5"
+                                >
+                                    <ArrowRight size={12} className="rotate-180" />
+                                    Back to Hub
+                                </button>
+                            )}
+                            <div className="flex gap-2">
+                                <div className="flex items-center gap-1">
+                                    <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Optimal</span>
                                 </div>
-                                <div className="flex gap-1">
-                                    <div className="w-2 h-2 rounded-full bg-brand"></div>
+                                <div className="flex items-center gap-1 pl-2">
                                     <div className="w-2 h-2 rounded-full bg-amber-400"></div>
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Warning</span>
+                                </div>
+                                <div className="flex items-center gap-1 pl-2">
                                     <div className="w-2 h-2 rounded-full bg-rose-500"></div>
-                                </div>
-                            </div>
-
-                            <div className="flex-1 grid grid-cols-6 gap-3 content-start">
-                                {[
-                                    { id: 'M-101', type: 'Compressor', status: 'Optimal', load: 72, color: 'brand' },
-                                    { id: 'M-102', type: 'HVAC', status: 'Optimal', load: 45, color: 'brand' },
-                                    { id: 'M-103', type: 'Pump A', status: 'Warning', load: 88, color: 'amber-400' },
-                                    { id: 'M-104', type: 'Conveyor', status: 'Optimal', load: 30, color: 'brand' },
-                                    { id: 'M-105', type: 'Robot Arm', status: 'Critical', load: 95, color: 'rose-500' },
-                                    { id: 'M-106', type: 'Boiler', status: 'Optimal', load: 55, color: 'brand' },
-                                    { id: 'M-107', type: 'CNC #1', status: 'Optimal', load: 68, color: 'brand' },
-                                    { id: 'M-108', type: 'CNC #2', status: 'Warning', load: 82, color: 'amber-400' },
-                                    { id: 'M-109', type: 'Assembly', status: 'Optimal', load: 40, color: 'brand' },
-                                    { id: 'M-110', type: 'Chiller', status: 'Optimal', load: 50, color: 'brand' },
-                                    { id: 'M-111', type: 'Compressor 2', status: 'Optimal', load: 65, color: 'brand' },
-                                    { id: 'M-112', type: 'Lighting', status: 'Optimal', load: 20, color: 'brand' },
-                                    { id: 'M-113', type: 'Ventilation', status: 'Optimal', load: 35, color: 'brand' },
-                                    { id: 'M-114', type: 'Pump B', status: 'Optimal', load: 48, color: 'brand' },
-                                    { id: 'M-115', type: 'Molding #1', status: 'Warning', load: 79, color: 'amber-400' },
-                                    { id: 'M-116', type: 'Molding #2', status: 'Optimal', load: 60, color: 'brand' },
-                                    { id: 'M-117', type: 'Extruder', status: 'Optimal', load: 52, color: 'brand' },
-                                    { id: 'M-118', type: 'Oven', status: 'Critical', load: 98, color: 'rose-500' },
-                                ].map((m, i) => (
-                                    <div
-                                        key={m.id}
-                                        className="relative group/machine"
-                                    >
-                                        <div
-                                            className={`h-12 rounded-lg border-2 border-transparent hover:border-white/50 transition-all cursor-pointer flex items-center justify-center text-[10px] font-bold text-white shadow-sm ${m.color === 'brand' ? 'bg-brand' :
-                                                    m.color === 'amber-400' ? 'bg-amber-400' : 'bg-rose-500'
-                                                }`}
-                                        >
-                                            {m.id}
-                                        </div>
-
-                                        {/* Tooltip on Hover */}
-                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-32 p-2 bg-slate-900 text-white rounded-lg opacity-0 invisible group-hover/machine:opacity-100 group-hover/machine:visible transition-all z-50 shadow-xl pointer-events-none">
-                                            <p className="text-[10px] font-bold border-b border-white/20 pb-1 mb-1">{m.type}</p>
-                                            <div className="space-y-0.5">
-                                                <div className="flex justify-between">
-                                                    <span className="text-[8px] text-slate-400">Code</span>
-                                                    <span className="text-[8px] font-mono">{m.id}</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span className="text-[8px] text-slate-400">Status</span>
-                                                    <span className={`text-[8px] font-bold ${m.color === 'brand' ? 'text-brand' : m.color === 'amber-400' ? 'text-amber-400' : 'text-rose-400'}`}>{m.status}</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span className="text-[8px] text-slate-400">Load</span>
-                                                    <span className="text-[8px] font-bold">{m.load}%</span>
-                                                </div>
-                                            </div>
-                                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-900"></div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="mt-4 pt-4 border-t border-gridz-border">
-                                <div className="flex justify-between text-xs mb-2">
-                                    <span className="font-semibold text-gridz-text">Total Factory Load</span>
-                                    <span className="font-bold text-brand">{aiData.stats ? aiData.stats.utilization_pct : '...'}%</span>
-                                </div>
-                                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                    <div className="h-full bg-brand transition-all duration-1000" style={{ width: `${aiData.stats ? aiData.stats.utilization_pct : 0}%` }}></div>
-                                </div>
-                                <div className="flex justify-between mt-2 text-[10px] text-gridz-muted">
-                                    <span>{aiData.stats ? aiData.stats.current_load : '...'} kW Current</span>
-                                    <span>12.0 kW Capacity</span>
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Critical</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Network Power Quality Card */}
-                        <div className="card space-y-4 flex flex-col justify-between">
-                            <div>
-                                <h3 className="font-bold text-lg">Network Power Quality</h3>
-                                <p className="text-[10px] text-gridz-muted">Live Autoencoder Anomaly Detection</p>
-                            </div>
-                            
-                            {networkQuality ? (
-                                <div className="flex-1 flex flex-col pt-2">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div className="text-3xl font-bold flex items-baseline gap-1">
-                                            {networkQuality.score.toFixed(2)}
-                                            <span className="text-sm font-normal text-gridz-muted">/ 1.0</span>
-                                        </div>
-                                        <div className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1 ${
-                                            networkQuality.status === 'Alert' ? 'bg-rose-50 text-rose-600 border-rose-200' : 
-                                            networkQuality.status === 'Warning' ? 'bg-amber-50 text-amber-600 border-amber-200' : 
-                                            'bg-emerald-50 text-emerald-600 border-emerald-200'
-                                        }`}>
-                                            <div className={`w-1.5 h-1.5 rounded-full ${
-                                                networkQuality.status === 'Alert' ? 'bg-rose-500' : 
-                                                networkQuality.status === 'Warning' ? 'bg-amber-500' : 'bg-emerald-500' 
-                                            }`}></div>
-                                            {networkQuality.status}
-                                        </div>
-                                    </div>
-                                    
-                                    {/* Score Gauge */}
-                                    <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-6 relative">
-                                        <div 
-                                            className={`h-full transition-all duration-1000 ${
-                                                networkQuality.status === 'Alert' ? 'bg-rose-500' : 
-                                                networkQuality.status === 'Warning' ? 'bg-amber-400' : 'bg-emerald-500'
-                                            }`} 
-                                            style={{ width: `${Math.min(100, networkQuality.score * 100)}%` }}
-                                        ></div>
-                                        <div className="absolute top-0 bottom-0 border-l border-slate-300 z-10" style={{ left: '33%' }}></div>
-                                        <div className="absolute top-0 bottom-0 border-l border-slate-300 z-10" style={{ left: '67%' }}></div>
-                                    </div>
-
-                                    <div className="space-y-3 mt-auto">
-                                        <div className="flex justify-between items-center text-sm p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                            <span className="text-gridz-muted">Detected Type</span>
-                                            <span className="font-mono font-semibold text-xs text-slate-700">{networkQuality.type}</span>
-                                        </div>
-                                        <div className="flex justify-between items-center text-sm p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                            <span className="text-gridz-muted">Ref. Threshold</span>
-                                            <span className="font-mono text-xs">{networkQuality.threshold.toFixed(4)} P95</span>
+                        <div className="flex-1 relative min-h-[500px] rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
+                            {viewMode === 'global' ? (
+                                /* GEOGRAPHICAL MAP VIEW */
+                                <div className="relative w-full h-full animate-in fade-in zoom-in-100 duration-1000">
+                                    <div 
+                                        className="absolute inset-0 bg-cover bg-center" 
+                                        style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1549413247-497d91e3e7f4?auto=format&fit=crop&q=80&w=1600")' }}
+                                    ></div>
+                                    <div className="absolute inset-0 bg-white/5"></div>
+                                    <div 
+                                        className="absolute top-[50%] left-[52%] group/pin cursor-pointer"
+                                        onClick={() => setViewMode('spatial')}
+                                    >
+                                        <div className="relative">
+                                            <div className="absolute inset-0 w-8 h-8 -m-2 bg-emerald-500/20 rounded-full animate-ping"></div>
+                                            <div className="w-4 h-4 bg-emerald-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
+                                                <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
+                                            </div>
+                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 bg-white px-3 py-1 rounded-lg shadow-xl border border-slate-100 whitespace-nowrap group-hover/pin:scale-105 transition-transform">
+                                                <p className="text-[10px] font-black text-slate-800">Algiers Innovation Hub</p>
+                                                <p className="text-[8px] font-bold text-emerald-600">Site Active • Optimal</p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex-1 flex items-center justify-center h-32 text-slate-400">
-                                    <Activity className="animate-pulse" />
+                                /* SPATIAL FLOOR VIEW */
+                                <div className="relative w-full h-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                    <div 
+                                        className="absolute inset-0 bg-[#F9F7F2] bg-contain bg-center bg-no-repeat opacity-80"
+                                        style={{ backgroundImage: 'url("/assets/factory_blueprint.png")' }}
+                                    ></div>
+                                    <div className="absolute inset-0 p-8">
+                                        {[
+                                            { id: 'M-101', type: 'CNC', top: '35%', left: '15%', status: 'Optimal', load: 3.2, icon: Settings },
+                                            { id: 'M-102', type: 'CNC', top: '50%', left: '15%', status: 'Optimal', load: 1.5, icon: Settings },
+                                            { id: 'M-103', type: 'CNC', top: '65%', left: '15%', status: 'Warning', load: 4.8, icon: Settings },
+                                            { id: 'M-104', type: 'ARM', top: '35%', left: '40%', status: 'Optimal', load: 0.8, icon: Layers },
+                                            { id: 'M-105', type: 'ARM', top: '35%', left: '55%', status: 'Critical', load: 6.2, icon: Layers },
+                                            { id: 'M-106', type: 'ARM', top: '50%', left: '40%', status: 'Optimal', load: 0.9, icon: Layers },
+                                            { id: 'M-107', type: 'ARM', top: '50%', left: '55%', status: 'Optimal', load: 0.7, icon: Layers },
+                                            { id: 'M-108', type: 'SRV', top: '75%', left: '42%', status: 'Warning', load: 2.4, icon: Cpu },
+                                            { id: 'M-109', type: 'SRV', top: '88%', left: '42%', status: 'Optimal', load: 1.1, icon: Cpu },
+                                            { id: 'M-110', type: 'SRV', top: '75%', left: '58%', status: 'Optimal', load: 1.3, icon: Cpu },
+                                            { id: 'M-111', type: 'SRV', top: '88%', left: '58%', status: 'Optimal', load: 1.2, icon: Cpu },
+                                            { id: 'M-112', type: 'LAB', top: '38%', left: '75%', status: 'Optimal', load: 0.4, icon: Activity },
+                                            { id: 'M-113', type: 'LAB', top: '55%', left: '75%', status: 'Optimal', load: 0.5, icon: Activity },
+                                            { id: 'M-114', type: 'PKG', top: '85%', left: '28%', status: 'Optimal', load: 2.1, icon: Zap },
+                                            { id: 'M-115', type: 'PKG', top: '85%', left: '12%', status: 'Warning', load: 3.8, icon: Zap },
+                                            { id: 'M-116', type: 'CNC', top: '72%', left: '82%', status: 'Optimal', load: 2.5, icon: Settings },
+                                            { id: 'M-117', type: 'CNC', top: '88%', left: '82%', status: 'Optimal', load: 2.2, icon: Settings },
+                                            { id: 'M-118', type: 'HVAC', top: '40%', left: '88%', status: 'Critical', load: 8.5, icon: Wind }
+                                        ].map((m) => {
+                                            const MacIcon = m.icon;
+                                            const color = m.status === 'Optimal' ? 'emerald' : m.status === 'Warning' ? 'amber' : 'rose';
+                                            return (
+                                                <div key={m.id} className="absolute transform -translate-x-1/2 -translate-y-1/2 group/machine" style={{ top: m.top, left: m.left }}>
+                                                    <div className="relative flex flex-col items-center">
+                                                        <div className={`absolute bottom-0 w-12 h-4 blur-md opacity-20 bg-${color}-500`}></div>
+                                                        <div className={`w-12 h-12 rounded-xl bg-white border-2 border-slate-200 shadow-sm flex items-center justify-center relative cursor-pointer group-hover/machine:border-${color}-400 transition-all`}>
+                                                            <MacIcon size={20} className="text-slate-600" strokeWidth={2.5} />
+                                                            <div className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white bg-${color}-500`}></div>
+                                                        </div>
+                                                        <div className="mt-1 bg-white/90 px-1 py-0.5 rounded shadow-sm border border-slate-100">
+                                                            <span className="text-[8px] font-black text-slate-700">{m.load.toFixed(1)}kW</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             )}
                         </div>
+
+                        <div className="mt-6 pt-4 border-t border-slate-100">
+                            <div className="flex justify-between items-center text-xs mb-3 px-2">
+                                <div className="flex items-center gap-2">
+                                    <Zap size={14} className="text-brand" />
+                                    <span className="font-black text-slate-700 uppercase tracking-widest">Aggregate Site Load</span>
+                                </div>
+                                <span className="font-black text-brand text-sm">{aiData.stats ? aiData.stats.utilization_pct : '...'}%</span>
+                            </div>
+                            <div className="w-full h-3 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
+                                <div className={`h-full transition-all duration-1000 ${
+                                    util > 85 ? 'bg-orange-600' : util > 60 ? 'bg-amber-400' : 'bg-emerald-500'
+                                }`} style={{ width: `${aiData.stats ? aiData.stats.utilization_pct : 0}%` }}></div>
+                            </div>
+                        </div>
                     </div>
 
-                    {/* Measurement Analysis Chart */}
-                    <div className="card">
+                    {/* Load Forecast & Analysis Card */}
+                    <div className="card bg-white border border-slate-200 shadow-xl p-6">
                         <div className="flex justify-between items-center mb-8">
                             <div>
                                 <h3 className="font-bold text-lg">Load Forecast & Analysis</h3>
@@ -254,8 +249,7 @@ const Dashboard = () => {
                             {aiData.loading ? (
                                 <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
                                     <div className="w-8 h-8 border-4 border-slate-200 border-t-brand rounded-full animate-spin mb-4"></div>
-                                    <p className="text-sm font-semibold animate-pulse">Running AI Auto-regressive Forecast...</p>
-                                    <p className="text-xs mt-2 text-slate-300">Processing sliding windows on CPU</p>
+                                    <p className="text-sm font-semibold animate-pulse">Running AI Forecast...</p>
                                 </div>
                             ) : (
                                 <ResponsiveContainer width="100%" height="100%">
@@ -267,26 +261,24 @@ const Dashboard = () => {
                                             </linearGradient>
                                         </defs>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                        <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
-                                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                                        <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748B' }} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748B' }} />
                                         <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                                         <Area type="monotone" dataKey="consumption" name="Actual Load (kW)" stroke="#4ADE80" fillOpacity={1} fill="url(#colorCons)" strokeWidth={3} connectNulls />
                                         <Area type="monotone" dataKey="forecast" name="AI Forecast (kW)" stroke="#F59E0B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
                                         <Area type="monotone" dataKey="injected" name="Renewable (kW)" stroke="#8B5CF6" fill="none" strokeWidth={2} connectNulls />
-                                        <Area type="monotone" dataKey="grid" name="Grid Draw (kW)" stroke="#64748B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
                                     </AreaChart>
                                 </ResponsiveContainer>
                             )}
                         </div>
-                        <div className="flex gap-6 mt-4">
+                        <div className="flex gap-4 mt-4">
                             {[
                                 { label: 'Actual Load', color: 'bg-[#4ADE80]' },
                                 { label: 'AI Forecast', color: 'bg-[#F59E0B]' },
                                 { label: 'Renewables', color: 'bg-violet-500' },
-                                { label: 'Grid Draw', color: 'bg-slate-500' },
                             ].map((item, i) => (
                                 <div key={i} className="flex items-center gap-2">
-                                    <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+                                    <div className={`w-2 h-2 rounded-full ${item.color}`}></div>
                                     <span className="text-[10px] font-medium text-gridz-muted uppercase tracking-wider">{item.label}</span>
                                 </div>
                             ))}
@@ -294,89 +286,126 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                {/* Right Column - Alerts & KPIs */}
+                {/* Right Column - Monitoring Sidebar */}
                 <div className="lg:col-span-4 space-y-6">
-                    {/* Live Alerts Card */}
-                    <div className="card">
+                    {/* Live Alerts */}
+                    <div className="card bg-white border border-slate-200 shadow-xl">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="font-bold text-lg">Real-time Alerts</h3>
                             <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">Live</span>
                         </div>
                         <div className="space-y-4">
-                            {aiData.loading ? (
-                                <div className="text-center text-xs text-slate-400 py-4 animate-pulse">Analyzing grid metrics...</div>
-                            ) : aiData.alerts && aiData.alerts.length > 0 ? (
+                            {aiData.alerts && aiData.alerts.length > 0 ? (
                                 aiData.alerts.map((alert, i) => {
                                     const Icon = alert.icon === 'AlertCircle' ? AlertCircle : (alert.icon === 'TrendingUp' ? TrendingUp : Zap);
                                     return (
-                                        <div key={i} className="flex gap-3 items-start p-3 rounded-xl border border-gridz-border">
+                                        <div key={i} className="flex gap-3 items-start p-3 rounded-xl border border-slate-50">
                                             <div className={`p-2 rounded-lg ${alert.bg} ${alert.color}`}>
                                                 <Icon size={18} />
                                             </div>
                                             <div className="flex-1">
                                                 <p className="text-xs font-bold leading-tight">{alert.title}</p>
                                                 <p className="text-[10px] text-slate-500 mt-1">{alert.desc}</p>
-                                                <p className="text-[9px] font-medium text-brand mt-1 uppercase tracking-wider">{alert.target}</p>
                                             </div>
-                                            <button className="text-[10px] font-bold text-gridz-text hover:underline">See more &gt;</button>
                                         </div>
                                     );
                                 })
                             ) : (
-                                <div className="text-center text-xs text-slate-400 py-4">No critical alerts detected by AI.</div>
+                                <div className="text-center text-xs text-slate-400 py-4">No critical alerts detected.</div>
                             )}
                         </div>
                     </div>
 
-                    {/* CO2 Emission Gauge - High Fidelity */}
-                    <div className="card overflow-hidden group border-none bg-white shadow-xl hover:shadow-2xl transition-all duration-500">
+                    {/* CO2 Gauge */}
+                    <div className="card bg-white border border-slate-200 shadow-xl overflow-hidden group">
                         <div className="flex justify-between items-center mb-6 px-2">
-                            <h3 className="font-bold text-lg text-slate-800">CO2 emission</h3>
-                            <span className={`text-white text-[11px] font-black px-4 py-1 rounded-full shadow-lg animate-pulse ${badgeClass}`}>
+                            <div>
+                                <h3 className="font-bold text-lg text-slate-800 tracking-tight">CO2 emission</h3>
+                                <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Environmental Impact</p>
+                            </div>
+                            <span className={`text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg ${badgeClass}`}>
                                 {badgeLabel}
                             </span>
                         </div>
-                        
-                        <div className="relative flex justify-center items-center py-6">
-                            {/* Premium SVG Gauge */}
-                            <div className="relative w-56 h-56 flex items-center justify-center">
-                                {/* Outer Glow/Ring */}
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-slate-100 to-white shadow-inner"></div>
-                                
-                                {/* The Gauge Container */}
-                                <div className="relative w-48 h-48 rounded-full border-[10px] border-slate-50 flex items-center justify-center overflow-hidden shadow-2xl bg-slate-100">
-                                    
-                                    {/* === LIQUID FILL (DYNAMIC) === */}
-                                    <div 
-                                        className="absolute bottom-0 left-0 right-0 transition-all duration-1000"
-                                        style={{ height: `${util}%`, background: 'linear-gradient(to top, #fbbf24, #f97316, #ef4444)' }}
+                        <div className="relative flex justify-center py-6">
+                            <div className="relative w-44 h-44 rounded-full border-[10px] border-slate-50 flex items-center justify-center overflow-hidden shadow-inner bg-slate-50 group-hover:border-slate-100 transition-all duration-500">
+                                {/* Wave Background SVG */}
+                                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="waveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stopColor={util > 85 ? '#F97316' : util > 60 ? '#F59E0B' : '#10B981'} stopOpacity="0.6" />
+                                            <stop offset="100%" stopColor={util > 85 ? '#EA580C' : util > 60 ? '#B45309' : '#047857'} stopOpacity="0.9" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path 
+                                        d="M-20 100 V 20 Q 15 10 50 20 T 120 20 V 100 Z" 
+                                        fill="url(#waveGradient)"
+                                        className="transition-all duration-1000 ease-in-out"
+                                        style={{ transform: `translateY(${100 - util}%)` }}
                                     />
-                                    {/* === WAVE LAYER 1 === */}
-                                    <svg className="absolute animate-wave" style={{ bottom: `calc(${util}% - 16px)`, width: '200%', height: '24px', left: 0 }} viewBox="0 0 400 24" preserveAspectRatio="none">
-                                        <path d="M0 12 C 40 0, 80 24, 120 12 S 200 0, 240 12 S 320 24, 360 12 S 400 0, 400 12 L400 24 L0 24 Z" fill="#f97316" />
-                                    </svg>
-                                    {/* === WAVE LAYER 2 === */}
-                                    <svg className="absolute animate-wave-slow" style={{ bottom: `calc(${util}% - 10px)`, width: '200%', height: '18px', left: '-30%' }} viewBox="0 0 400 24" preserveAspectRatio="none">
-                                        <path d="M0 14 C 50 2, 100 22, 150 12 S 250 2, 300 14 S 380 22, 400 14 L400 24 L0 24 Z" fill="#fb923c" fillOpacity="0.7" />
-                                    </svg>
-                                    {/* Inner Text */}
-                                    <div className="relative z-10 text-center drop-shadow-md">
-                                        <p className="text-5xl font-black text-white tracking-tighter">
-                                            {util || '--'}<span className="text-2xl opacity-80">%</span>
-                                        </p>
-                                    </div>
-                                    <div className="absolute inset-0 rounded-full shadow-[inset_0_4px_12px_rgba(0,0,0,0.15)] pointer-events-none"></div>
+                                </svg>
+                                <div className="relative z-10 text-center">
+                                    <p className="text-5xl font-black text-slate-800 tracking-tighter drop-shadow-sm">
+                                        {util}%
+                                    </p>
+                                    <p className="text-[11px] font-black text-slate-800/60 uppercase tracking-[0.3em] mt-1">Usage</p>
                                 </div>
-                                
-                                {/* Decorative Outer Border */}
-                                <div className="absolute inset-[-4px] rounded-full border-2 border-slate-100/50"></div>
                             </div>
                         </div>
-                        
-                        <div className="text-center pb-4">
+                        <div className="text-center pb-4 pt-2">
                             <p className="text-2xl font-black text-slate-800 tracking-tight">{aiData.stats ? aiData.stats.co2_emission_kt : '...'} KT</p>
-                            <p className="text-[10px] font-bold text-gridz-muted uppercase tracking-widest mt-1">Current daily output</p>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Daily CO2 output</p>
                         </div>
+                    </div>
+
+                    {/* Network Power Quality */}
+                    <div className="card bg-white border border-slate-200 shadow-xl space-y-5 group/net">
+                        <div className="flex justify-between items-center px-1">
+                            <h3 className="font-bold text-lg text-slate-800">Network Quality</h3>
+                            <Activity size={18} className="text-brand opacity-50 group-hover/net:opacity-100 transition-opacity" />
+                        </div>
+                        {networkQuality ? (
+                            <div className="space-y-5">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex flex-col">
+                                        <span className="text-3xl font-black text-slate-800 tracking-tighter">{networkQuality.score.toFixed(2)}</span>
+                                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Stability Index</span>
+                                    </div>
+                                    <div className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-tighter shadow-sm ${
+                                        networkQuality.status === 'Alert' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                                    }`}>
+                                        {networkQuality.status}
+                                    </div>
+                                </div>
+                                
+                                <div className="relative w-full h-2.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
+                                    <div 
+                                        className={`h-full transition-all duration-1000 shadow-sm ${networkQuality.status === 'Alert' ? 'bg-orange-500' : 'bg-emerald-500'}`} 
+                                        style={{ width: `${networkQuality.score * 100}%` }}
+                                    ></div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4 pt-2">
+                                    <div className="p-2 rounded-xl border border-slate-50 bg-slate-50/50">
+                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Detected Type</p>
+                                        <p className="text-[11px] font-bold text-slate-700">{networkQuality.type}</p>
+                                    </div>
+                                    <div className="p-2 rounded-xl border border-slate-50 bg-slate-50/50">
+                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Target Threshold</p>
+                                        <p className="text-[11px] font-bold text-slate-700">{networkQuality.threshold.toFixed(2)} THD</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-600 px-1 bg-emerald-50/50 py-1.5 rounded-lg border border-emerald-50">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                    <span>Signal processing: Phase locked & stable</span>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="h-40 flex items-center justify-center">
+                                <Activity className="animate-pulse text-slate-200" size={32} />
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -406,8 +435,8 @@ const Dashboard = () => {
                     <div className="grid grid-cols-3 gap-y-6 gap-x-4 border-l border-slate-100 pl-8">
                         {[
                             { label: '5.2 MW', sub: 'Installed Capacity' },
-                            { label: `${aiData.stats ? aiData.stats.renewable_share : 68}%`, sub: 'Renewable Share' },
-                            { label: `${aiData.stats ? aiData.stats.co2_reduction : 12.5} KT`, sub: 'CO2 Saved Today' },
+                            { label: `${(aiData.stats && aiData.stats.renewable_share) ? aiData.stats.renewable_share : 68}%`, sub: 'Renewable Share' },
+                            { label: `${(aiData.stats && aiData.stats.co2_reduction) ? aiData.stats.co2_reduction : 12.5} KT`, sub: 'CO2 Saved Today' },
                             { label: '1.2%', sub: 'Energy Loss' },
                             { label: '99.5%', sub: 'Inverter Efficiency' },
                             { label: 'Huawei', sub: 'Hardware Tier' },
