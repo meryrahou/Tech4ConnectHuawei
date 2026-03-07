@@ -153,21 +153,32 @@ const Dashboard = () => {
                                         style={{ backgroundImage: 'url("https://snazzy-maps-cdn.azureedge.net/assets/72543-assassins-creed-iv.png?v=20170626083519")' }}
                                     ></div>
                                     <div className="absolute inset-0 bg-white/5"></div>
-                                    <div 
-                                        className="absolute top-[45%] left-[50%] group/pin cursor-pointer"
-                                        onClick={() => setViewMode('spatial')}
-                                    >
-                                        <div className="relative">
-                                            <div className="absolute inset-0 w-8 h-8 -m-2 bg-emerald-500/20 rounded-full animate-ping"></div>
-                                            <div className="w-4 h-4 bg-emerald-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
-                                                <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                                            </div>
-                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 bg-white px-3 py-1 rounded-lg shadow-xl border border-slate-100 whitespace-nowrap group-hover/pin:scale-105 transition-transform">
-                                                <p className="text-[10px] font-black text-slate-800">Algiers Innovation Hub</p>
-                                                <p className="text-[8px] font-bold text-emerald-600">Site Active • Optimal</p>
+                                    {[
+                                        { id: 'main', name: 'Main Operations Center', top: '45%', left: '35%', status: 'Optimal' },
+                                        { id: 'secondary', name: 'Secondary Strategic Hub', top: '35%', left: '15%', status: 'Warning' },
+                                        { id: 'regional', name: 'Regional Processing Node', top: '25%', left: '60%', status: 'Optimal' },
+                                        { id: 'tertiary', name: 'Tertiary Connectivity Site', top: '65%', left: '75%', status: 'Critical' }
+                                    ].map((hub) => (
+                                        <div 
+                                            key={hub.id}
+                                            className="absolute group/pin cursor-pointer transform -translate-x-1/2 -translate-y-1/2"
+                                            style={{ top: hub.top, left: hub.left }}
+                                            onClick={() => setViewMode('spatial')}
+                                        >
+                                            <div className="relative">
+                                                <div className={`absolute inset-0 w-8 h-8 -m-2 bg-${hub.status === 'Optimal' ? 'emerald' : hub.status === 'Warning' ? 'amber' : 'rose'}-500/20 rounded-full animate-ping`}></div>
+                                                <div className={`w-4 h-4 bg-${hub.status === 'Optimal' ? 'emerald' : hub.status === 'Warning' ? 'amber' : 'rose'}-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center`}>
+                                                    <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
+                                                </div>
+                                                <div className="absolute left-6 top-1/2 -translate-y-1/2 bg-white px-3 py-1.4 rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.1)] border border-slate-100 whitespace-nowrap group-hover/pin:scale-105 group-hover/pin:shadow-xl transition-all z-20">
+                                                    <p className="text-[10px] font-black text-slate-800">{hub.name}</p>
+                                                    <p className={`text-[8px] font-bold text-${hub.status === 'Optimal' ? 'emerald' : hub.status === 'Warning' ? 'amber' : 'rose'}-600`}>
+                                                        Site Active • {hub.status}
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    ))}
                                 </div>
                             ) : (
                                 /* SPATIAL FLOOR VIEW */
