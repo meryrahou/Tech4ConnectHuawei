@@ -23,7 +23,7 @@ import {
 import { getForecastKpis, getNetworkQuality } from '../utils/api';
 
 const SITES = {
-    'algiers': { id: 'algiers', name: 'Algiers Innovation Hub', lat: 36.75, lng: 3.05, status: 'Optimal' },
+    'algiers': { id: 'algiers', name: 'Factory Hub', lat: 36.75, lng: 3.05, status: 'Optimal' },
     'djelfa': { id: 'djelfa', name: 'Djelfa Solar Farm', lat: 34.67, lng: 3.25, status: 'Warning' },
     'biskra': { id: 'biskra', name: 'Biskra Energy Port', lat: 34.85, lng: 5.73, status: 'Optimal' }
 };
@@ -154,7 +154,7 @@ const Dashboard = () => {
                                     ></div>
                                     <div className="absolute inset-0 bg-white/5"></div>
                                     <div 
-                                        className="absolute top-[45%] left-[55%] group/pin cursor-pointer"
+                                        className="absolute top-[65%] left-[70%] group/pin cursor-pointer"
                                         onClick={() => setViewMode('spatial')}
                                     >
                                         <div className="relative">
@@ -163,7 +163,7 @@ const Dashboard = () => {
                                                 <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                                             </div>
                                             <div className="absolute left-6 top-1/2 -translate-y-1/2 bg-white px-3 py-1 rounded-lg shadow-xl border border-slate-100 whitespace-nowrap group-hover/pin:scale-105 transition-transform">
-                                                <p className="text-[10px] font-black text-slate-800">Algiers Innovation Hub</p>
+                                                <p className="text-[10px] font-black text-slate-800">Main Factory Hub</p>
                                                 <p className="text-[8px] font-bold text-emerald-600">Site Active • Optimal</p>
                                             </div>
                                         </div>
