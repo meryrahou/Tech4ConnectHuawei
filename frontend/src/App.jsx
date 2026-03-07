@@ -44,8 +44,8 @@ const Layout = () => {
       {/* Header */}
       <header className="h-20 bg-white border-b border-gridz-border px-8 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white shadow-brand/20 shadow-lg">
-            <Zap size={24} fill="currentColor" />
+          <div className="w-10 h-10 flex items-center justify-center">
+            <img src="/Logo.svg" alt="Logo" className="w-full h-full object-contain drop-shadow-sm animate-spin-slow" />
           </div>
           <div>
             <h1 className="font-bold text-xl tracking-tight text-brand-deep">Gridz AI</h1>

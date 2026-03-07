@@ -69,6 +69,16 @@
   animation: spin-slow 20s linear infinite;
 }
 
+@keyframes flip-y {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+
+.animate-flip-y {
+  animation: flip-y 8s linear infinite;
+  transform-style: preserve-3d;
+}
+
 .animate-wave {
   animation: wave 4s linear infinite;
 }
