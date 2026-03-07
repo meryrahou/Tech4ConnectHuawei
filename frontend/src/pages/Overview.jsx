@@ -149,12 +149,12 @@ const Dashboard = () => {
                                 /* GEOGRAPHICAL MAP VIEW */
                                 <div className="relative w-full h-full animate-in fade-in zoom-in-100 duration-1000">
                                     <div 
-                                        className="absolute inset-0 bg-cover bg-center" 
-                                        style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1549413247-497d91e3e7f4?auto=format&fit=crop&q=80&w=1600")' }}
+                                        className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-90" 
+                                        style={{ backgroundImage: 'url("https://snazzy-maps-cdn.azureedge.net/assets/72543-assassins-creed-iv.png?v=20170626083519")' }}
                                     ></div>
                                     <div className="absolute inset-0 bg-white/5"></div>
                                     <div 
-                                        className="absolute top-[50%] left-[52%] group/pin cursor-pointer"
+                                        className="absolute top-[45%] left-[55%] group/pin cursor-pointer"
                                         onClick={() => setViewMode('spatial')}
                                     >
                                         <div className="relative">
