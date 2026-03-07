@@ -282,41 +282,60 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            {/* Footer / Global Score */}
-            <div className="card bg-white border-2 border-slate-50">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-center">
+            {/* Footer / Renewable Energy Score */}
+            <div className="card bg-white border-2 border-slate-50 relative overflow-hidden group">
+                {/* Background Accent */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none"></div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-center relative z-10">
                     <div className="space-y-4">
                         <div>
-                            <h3 className="font-bold text-lg">Global Performance Score</h3>
-                            <p className="text-xs text-gridz-muted">View your overall score based on performance responses</p>
+                            <div className="flex items-center gap-2 mb-1">
+                                <Sun className="text-amber-500 fill-amber-500/20" size={18} />
+                                <h3 className="font-bold text-lg">Renewable Energy Performance</h3>
+                            </div>
+                            <p className="text-xs text-gridz-muted">Powered by Huawei FusionSolar™ Smart String Inverters & ESS</p>
                         </div>
                         <div className="flex items-end gap-2">
-                            <span className="text-xs text-gridz-muted">Total Generated</span>
-                            <p className="text-xl font-black">145 KWH</p>
+                            <span className="text-xs text-gridz-muted uppercase font-bold tracking-wider">Daily Yield</span>
+                            <p className="text-2xl font-black text-brand">145.2 MWh</p>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 border-l border-slate-100 pl-8">
+                    <div className="grid grid-cols-3 gap-y-6 gap-x-4 border-l border-slate-100 pl-8">
                         {[
-                            { label: '16', sub: 'Plants' },
-                            { label: '2.585 kw', sub: 'Capacity' },
-                            { label: '145.2 GWh', sub: 'Generation' },
-                            { label: '7.8%', sub: 'Energy loss' },
-                            { label: '41%', sub: 'Renewable share' },
-                            { label: '1.49 KT', sub: 'CO2 Saved' },
+                            { label: '5.2 MW', sub: 'Installed Capacity' },
+                            { label: '68%', sub: 'Renewable Share' },
+                            { label: '12.5 KT', sub: 'CO2 Saved' },
+                            { label: '1.2%', sub: 'Energy Loss' },
+                            { label: '99.5%', sub: 'Inverter Efficiency' },
+                            { label: 'Huawei', sub: 'Hardware Tier' },
                         ].map((stat, i) => (
-                            <div key={i}>
-                                <p className="text-sm font-black">{stat.label}</p>
-                                <p className="text-[10px] text-gridz-muted">{stat.sub}</p>
+                            <div key={i} className="group/stat hover:translate-x-1 transition-transform cursor-default">
+                                <p className="text-sm font-black text-gridz-text group-hover/stat:text-brand transition-colors">{stat.label}</p>
+                                <p className="text-[10px] text-gridz-muted font-medium uppercase tracking-tighter">{stat.sub}</p>
                             </div>
                         ))}
                     </div>
 
-                    <div className="relative h-24 overflow-hidden rounded-xl bg-slate-50 flex items-center justify-center">
-                        <div className="flex gap-2">
-                            <Wind className="text-brand animate-bounce duration-1000" size={32} />
-                            <Wind className="text-brand animate-bounce delay-150 duration-1000" size={32} />
-                            <Wind className="text-brand animate-bounce delay-300 duration-1000" size={32} />
+                    <div className="relative h-28 overflow-hidden rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100 group-hover:bg-amber-50/50 transition-colors duration-500">
+                        {/* Solar Panel Side Animation */}
+                        <div className="flex gap-4">
+                            {[0, 150, 300].map((delay) => (
+                                <div key={delay} className="relative">
+                                    <div className={`w-12 h-16 bg-slate-800 rounded-md border-2 border-slate-700 relative overflow-hidden shadow-lg animate-pulse`} style={{ animationDelay: `${delay}ms` }}>
+                                        {/* Grid lines of the panel */}
+                                        <div className="absolute inset-0 grid grid-cols-3 grid-rows-4 gap-0.5 p-0.5">
+                                            {Array.from({ length: 12 }).map((_, idx) => (
+                                                <div key={idx} className="bg-blue-600/30 rounded-[1px]"></div>
+                                            ))}
+                                        </div>
+                                        {/* Solar Ray Reflection */}
+                                        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer" style={{ animationDelay: `${delay}ms` }}></div>
+                                    </div>
+                                    <Sun className="absolute -top-2 -right-2 text-amber-500 animate-spin-slow" size={12} />
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
