@@ -14,6 +14,7 @@ import {
     Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer,
     BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid
 } from 'recharts';
+import { getForecastKpis } from '../utils/api';
 
 const radarData = [
     { subject: 'Energy used', A: 120, B: 110, fullMark: 150 },
@@ -30,6 +31,24 @@ const barData = [
 ];
 
 const Optimization = () => {
+    const [forecastStats, setForecastStats] = React.useState(null);
+
+    React.useEffect(() => {
+        const fetchForecast = async () => {
+            try {
+                const response = await getForecastKpis();
+                if (response.data && response.data.stats) {
+                    setForecastStats(response.data.stats);
+                }
+            } catch (err) {
+                console.error("AI Strategy forecast fetch error", err);
+            }
+        };
+        fetchForecast();
+        const intervalId = setInterval(fetchForecast, 30000);
+        return () => clearInterval(intervalId);
+    }, []);
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
             <div>
@@ -39,10 +58,10 @@ const Optimization = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
-                    { label: 'Peaks reduction', value: '15', change: '0.5%', type: 'negative', color: 'text-rose-500' },
-                    { label: 'Energy saved', value: '21 kWh', change: '0.5%', type: 'positive', color: 'text-brand' },
-                    { label: 'Time saved', value: '1 hr', change: '6%', type: 'positive', color: 'text-brand' },
-                    { label: 'load shedding', value: '2/7', change: '0.5%', type: 'negative', color: 'text-rose-500' },
+                    { label: 'Number of Peaks (24h)', value: forecastStats ? forecastStats.n_alerts_peak_24h : '...', change: '', type: 'negative', color: 'text-rose-500' },
+                    { label: 'Energy Load (kW)', value: forecastStats ? forecastStats.current_load : '...', change: '', type: 'positive', color: 'text-brand' },
+                    { label: 'Max Peak (24h)', value: forecastStats ? `${forecastStats.peak_24h} kW` : '...', change: '', type: 'positive', color: 'text-brand' },
+                    { label: 'System Volatility', value: forecastStats ? `${forecastStats.volatility_24h}` : '...', change: '', type: 'negative', color: 'text-rose-500' },
                 ].map((kpi, i) => (
                     <div key={i} className="card p-5">
                         <p className="text-xs text-gridz-muted mb-1 font-medium">{kpi.label}</p>

@@ -54,6 +54,11 @@ const Dashboard = () => {
         // Cleanup the interval when the component unmounts
         return () => clearInterval(intervalId);
     }, []);
+    // Derived gauge state — single source of truth for CO2 card
+    const util = aiData.stats ? aiData.stats.utilization_pct : 0;
+    const badgeClass = util > 85 ? 'bg-rose-500 shadow-rose-200' : util > 60 ? 'bg-amber-500 shadow-amber-200' : 'bg-emerald-500 shadow-emerald-200';
+    const badgeLabel = util > 85 ? 'Danger' : util > 60 ? 'Warning' : 'Safe';
+
     return (
         <div className="space-y-8 animate-in fade-in duration-700">
             {/* Top Header Section */}
@@ -280,7 +285,9 @@ const Dashboard = () => {
                     <div className="card overflow-hidden group border-none bg-white shadow-xl hover:shadow-2xl transition-all duration-500">
                         <div className="flex justify-between items-center mb-6 px-2">
                             <h3 className="font-bold text-lg text-slate-800">CO2 emission</h3>
-                            <span className="bg-rose-500 text-white text-[11px] font-black px-4 py-1 rounded-full shadow-lg shadow-rose-200 animate-pulse">Danger</span>
+                            <span className={`text-white text-[11px] font-black px-4 py-1 rounded-full shadow-lg animate-pulse ${badgeClass}`}>
+                                {badgeLabel}
+                            </span>
                         </div>
                         
                         <div className="relative flex justify-center items-center py-6">
@@ -290,24 +297,27 @@ const Dashboard = () => {
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-slate-100 to-white shadow-inner"></div>
                                 
                                 {/* The Gauge Container */}
-                                <div className="relative w-48 h-48 rounded-full border-[10px] border-slate-50 flex items-center justify-center overflow-hidden shadow-2xl">
-                                    {/* Liquid Fill Effect */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-amber-300 via-orange-400 to-rose-500">
-                                        {/* Animated Wave Mask */}
-                                        <svg className="absolute top-0 left-0 w-[200%] h-full animate-wave opacity-40 mix-blend-overlay" viewBox="0 0 100 20" preserveAspectRatio="none">
-                                            <path d="M0 10 Q 25 20 50 10 T 100 10 V 0 H 0 Z" fill="white" />
-                                        </svg>
-                                        <svg className="absolute top-1 left-[-50%] w-[200%] h-full animate-wave-slow opacity-30 mix-blend-overlay" viewBox="0 0 100 20" preserveAspectRatio="none">
-                                            <path d="M0 10 Q 25 20 50 10 T 100 10 V 0 H 0 Z" fill="white" />
-                                        </svg>
-                                    </div>
+                                <div className="relative w-48 h-48 rounded-full border-[10px] border-slate-50 flex items-center justify-center overflow-hidden shadow-2xl bg-slate-100">
                                     
-                                    {/* Inner Text Overlay */}
+                                    {/* === LIQUID FILL (DYNAMIC) === */}
+                                    <div 
+                                        className="absolute bottom-0 left-0 right-0 transition-all duration-1000"
+                                        style={{ height: `${util}%`, background: 'linear-gradient(to top, #fbbf24, #f97316, #ef4444)' }}
+                                    />
+                                    {/* === WAVE LAYER 1 === */}
+                                    <svg className="absolute animate-wave" style={{ bottom: `calc(${util}% - 16px)`, width: '200%', height: '24px', left: 0 }} viewBox="0 0 400 24" preserveAspectRatio="none">
+                                        <path d="M0 12 C 40 0, 80 24, 120 12 S 200 0, 240 12 S 320 24, 360 12 S 400 0, 400 12 L400 24 L0 24 Z" fill="#f97316" />
+                                    </svg>
+                                    {/* === WAVE LAYER 2 === */}
+                                    <svg className="absolute animate-wave-slow" style={{ bottom: `calc(${util}% - 10px)`, width: '200%', height: '18px', left: '-30%' }} viewBox="0 0 400 24" preserveAspectRatio="none">
+                                        <path d="M0 14 C 50 2, 100 22, 150 12 S 250 2, 300 14 S 380 22, 400 14 L400 24 L0 24 Z" fill="#fb923c" fillOpacity="0.7" />
+                                    </svg>
+                                    {/* Inner Text */}
                                     <div className="relative z-10 text-center drop-shadow-md">
-                                        <p className="text-5xl font-black text-white tracking-tighter">92.1<span className="text-2xl opacity-80">%</span></p>
+                                        <p className="text-5xl font-black text-white tracking-tighter">
+                                            {util || '--'}<span className="text-2xl opacity-80">%</span>
+                                        </p>
                                     </div>
-                                    
-                                    {/* Soft Inner Shadow Ring */}
                                     <div className="absolute inset-0 rounded-full shadow-[inset_0_4px_12px_rgba(0,0,0,0.15)] pointer-events-none"></div>
                                 </div>
                                 
@@ -317,7 +327,7 @@ const Dashboard = () => {
                         </div>
                         
                         <div className="text-center pb-4">
-                            <p className="text-2xl font-black text-slate-800 tracking-tight">0.6 KT</p>
+                            <p className="text-2xl font-black text-slate-800 tracking-tight">{aiData.stats ? aiData.stats.co2_emission_kt : '...'} KT</p>
                             <p className="text-[10px] font-bold text-gridz-muted uppercase tracking-widest mt-1">Current daily output</p>
                         </div>
                     </div>

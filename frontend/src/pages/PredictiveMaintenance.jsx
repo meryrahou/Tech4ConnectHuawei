@@ -14,7 +14,7 @@ import {
     AlertCircle
 } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { getSensors, predictMaintenance } from '../utils/api';
+import { getSensors, predictMaintenance, getForecastKpis } from '../utils/api';
 
 const chartData = [
     { time: '00:00', val: 210 }, { time: '04:00', val: 215 }, { time: '08:00', val: 205 },
@@ -25,6 +25,7 @@ const chartData = [
 const Sensors = () => {
     const [sensors, setSensors] = useState([]);
     const [selectedSensor, setSelectedSensor] = useState(null);
+    const [forecastStats, setForecastStats] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const fetchMaintenance = async (sensor) => {
@@ -47,15 +48,21 @@ const Sensors = () => {
 
     const fetchData = async () => {
         try {
-            const response = await getSensors();
-            setSensors(response.data);
-            if (response.data.length > 0) {
-                const firstSensor = response.data[0];
+            const [sensorsRes, forecastRes] = await Promise.all([
+                getSensors(),
+                getForecastKpis()
+            ]);
+            setSensors(sensorsRes.data);
+            if (forecastRes.data && forecastRes.data.stats) {
+                setForecastStats(forecastRes.data.stats);
+            }
+            if (sensorsRes.data.length > 0) {
+                const firstSensor = sensorsRes.data[0];
                 setSelectedSensor(firstSensor);
                 fetchMaintenance(firstSensor);
             }
         } catch (error) {
-            console.error("Error fetching sensors:", error);
+            console.error("Error fetching data:", error);
         } finally {
             setLoading(false);
         }
@@ -85,10 +92,10 @@ const Sensors = () => {
             {/* KPI Overlays */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
-                    { label: 'Active Meters', value: '40,689', change: '+ 0.5%', icon: CheckCircle2, color: 'text-brand', bg: 'bg-brand/10' },
-                    { label: 'Online Status', value: '98.28%', change: '- 0.1%', icon: AlertCircle, color: 'text-amber-500', bg: 'bg-amber-50' },
-                    { label: 'Detected Anomalies', value: '2 Machines', change: '', icon: AlertCircle, color: 'text-rose-500', bg: 'bg-rose-50' },
-                    { label: 'Avg Consumption', value: '4.2 kWh', change: '', icon: Zap, color: 'text-blue-500', bg: 'bg-blue-50' },
+                    { label: 'Active Meters', value: sensors.length ? sensors.length.toLocaleString() : '...', change: '', icon: CheckCircle2, color: 'text-brand', bg: 'bg-brand/10' },
+                    { label: 'System Volatility', value: forecastStats ? `${forecastStats.volatility_24h} kW` : '...', change: '', icon: Activity, color: 'text-amber-500', bg: 'bg-amber-50' },
+                    { label: 'Anomaly Rate', value: forecastStats ? `${forecastStats.anomaly_rate_pct}%` : '...', change: '', icon: AlertCircle, color: 'text-rose-500', bg: 'bg-rose-50' },
+                    { label: 'Grid Utilization', value: forecastStats ? `${forecastStats.utilization_pct}%` : '...', change: '', icon: Zap, color: 'text-blue-500', bg: 'bg-blue-50' },
                 ].map((kpi, i) => (
                     <div key={i} className="card flex items-center justify-between p-5">
                         <div>
