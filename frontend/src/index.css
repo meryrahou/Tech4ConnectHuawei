@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gridz-bg text-gridz-text antialiased;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-gridz-card rounded-2xl p-6 shadow-premium border border-gridz-border;
+  }
+  
+  .btn-primary {
+    @apply bg-brand text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-dark transition-all duration-200 flex items-center gap-2;
+  }
+
+  .nav-item {
+    @apply px-4 py-2 rounded-full text-gridz-muted hover:bg-white hover:text-brand transition-all flex items-center gap-2 whitespace-nowrap;
+  }
+
+  .nav-item-active {
+    @apply px-4 py-2 rounded-full bg-brand text-white font-medium flex items-center gap-2 whitespace-nowrap;
+  }
+}
+
+/* Custom styles for the Hex Map and Charts */
+.hex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20px, 1fr));
+  gap: 2px;
+}
+
+.hex-cell {
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  @apply bg-slate-200 transition-colors duration-300;
+}
+
+.hex-cell-active {
+  @apply bg-brand;
+}
+
+.hex-cell-warning {
+  @apply bg-amber-400;
+}
+
+.hex-cell-danger {
+  @apply bg-rose-500;
+}
+
+.animate-wave {
+  animation: wave 4s linear infinite;
+}
+
+.animate-wave-slow {
+  animation: wave 7s linear infinite reverse;
+}
+
+@keyframes wave {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-25%) translateY(2px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}

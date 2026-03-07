@@ -1,0 +1,328 @@
+import React from 'react';
+import {
+    TrendingUp,
+    TrendingDown,
+    AlertCircle,
+    Zap,
+    Wind,
+    Sun,
+    ArrowRight,
+    Filter,
+    Plus,
+    FileText,
+    Clock
+} from 'lucide-react';
+import {
+    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+    BarChart, Bar, Cell, PieChart, Pie
+} from 'recharts';
+
+const data = [
+    { name: '0', consumption: 10, injected: 5, distributed: 20 },
+    { name: '20', consumption: 40, injected: 25, distributed: 60 },
+    { name: '40', consumption: 80, injected: 40, distributed: 95 },
+    { name: '60', consumption: 35, injected: 20, distributed: 50 },
+    { name: '80', consumption: 55, injected: 30, distributed: 75 },
+    { name: '100', consumption: 45, injected: 25, distributed: 65 },
+];
+
+const Dashboard = () => {
+    return (
+        <div className="space-y-8 animate-in fade-in duration-700">
+            {/* Top Header Section */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+                    <p className="text-gridz-muted mt-1">Real-time energy grid monitoring & optimization</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <button className="p-2 rounded-xl hover:bg-slate-100 text-gridz-muted border border-gridz-border transition-colors">
+                        <Filter size={20} />
+                    </button>
+                    <button className="btn-primary whitespace-nowrap">
+                        <Plus size={18} />
+                        <span>Add Widget</span>
+                    </button>
+                    <button className="px-4 py-2 rounded-lg bg-white border border-gridz-border text-gridz-text font-medium text-sm flex items-center gap-2 hover:bg-slate-50 transition-colors">
+                        <FileText size={18} />
+                        <span>Create report</span>
+                    </button>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Left Column - Map & Analysis */}
+                <div className="lg:col-span-8 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Factory Micro-grid Card */}
+                        <div className="card h-full min-h-[400px] flex flex-col relative overflow-hidden group">
+                            <div className="flex justify-between items-center mb-6">
+                                <div>
+                                    <h3 className="font-bold text-lg">Factory Micro-grid</h3>
+                                    <p className="text-[10px] text-gridz-muted">Real-time machine performance</p>
+                                </div>
+                                <div className="flex gap-1">
+                                    <div className="w-2 h-2 rounded-full bg-brand"></div>
+                                    <div className="w-2 h-2 rounded-full bg-amber-400"></div>
+                                    <div className="w-2 h-2 rounded-full bg-rose-500"></div>
+                                </div>
+                            </div>
+
+                            <div className="flex-1 grid grid-cols-6 gap-3 content-start">
+                                {[
+                                    { id: 'M-101', type: 'Compressor', status: 'Optimal', load: 72, color: 'brand' },
+                                    { id: 'M-102', type: 'HVAC', status: 'Optimal', load: 45, color: 'brand' },
+                                    { id: 'M-103', type: 'Pump A', status: 'Warning', load: 88, color: 'amber-400' },
+                                    { id: 'M-104', type: 'Conveyor', status: 'Optimal', load: 30, color: 'brand' },
+                                    { id: 'M-105', type: 'Robot Arm', status: 'Critical', load: 95, color: 'rose-500' },
+                                    { id: 'M-106', type: 'Boiler', status: 'Optimal', load: 55, color: 'brand' },
+                                    { id: 'M-107', type: 'CNC #1', status: 'Optimal', load: 68, color: 'brand' },
+                                    { id: 'M-108', type: 'CNC #2', status: 'Warning', load: 82, color: 'amber-400' },
+                                    { id: 'M-109', type: 'Assembly', status: 'Optimal', load: 40, color: 'brand' },
+                                    { id: 'M-110', type: 'Chiller', status: 'Optimal', load: 50, color: 'brand' },
+                                    { id: 'M-111', type: 'Compressor 2', status: 'Optimal', load: 65, color: 'brand' },
+                                    { id: 'M-112', type: 'Lighting', status: 'Optimal', load: 20, color: 'brand' },
+                                    { id: 'M-113', type: 'Ventilation', status: 'Optimal', load: 35, color: 'brand' },
+                                    { id: 'M-114', type: 'Pump B', status: 'Optimal', load: 48, color: 'brand' },
+                                    { id: 'M-115', type: 'Molding #1', status: 'Warning', load: 79, color: 'amber-400' },
+                                    { id: 'M-116', type: 'Molding #2', status: 'Optimal', load: 60, color: 'brand' },
+                                    { id: 'M-117', type: 'Extruder', status: 'Optimal', load: 52, color: 'brand' },
+                                    { id: 'M-118', type: 'Oven', status: 'Critical', load: 98, color: 'rose-500' },
+                                ].map((m, i) => (
+                                    <div
+                                        key={m.id}
+                                        className="relative group/machine"
+                                    >
+                                        <div
+                                            className={`h-12 rounded-lg border-2 border-transparent hover:border-white/50 transition-all cursor-pointer flex items-center justify-center text-[10px] font-bold text-white shadow-sm ${m.color === 'brand' ? 'bg-brand' :
+                                                    m.color === 'amber-400' ? 'bg-amber-400' : 'bg-rose-500'
+                                                }`}
+                                        >
+                                            {m.id}
+                                        </div>
+
+                                        {/* Tooltip on Hover */}
+                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-32 p-2 bg-slate-900 text-white rounded-lg opacity-0 invisible group-hover/machine:opacity-100 group-hover/machine:visible transition-all z-50 shadow-xl pointer-events-none">
+                                            <p className="text-[10px] font-bold border-b border-white/20 pb-1 mb-1">{m.type}</p>
+                                            <div className="space-y-0.5">
+                                                <div className="flex justify-between">
+                                                    <span className="text-[8px] text-slate-400">Code</span>
+                                                    <span className="text-[8px] font-mono">{m.id}</span>
+                                                </div>
+                                                <div className="flex justify-between">
+                                                    <span className="text-[8px] text-slate-400">Status</span>
+                                                    <span className={`text-[8px] font-bold ${m.color === 'brand' ? 'text-brand' : m.color === 'amber-400' ? 'text-amber-400' : 'text-rose-400'}`}>{m.status}</span>
+                                                </div>
+                                                <div className="flex justify-between">
+                                                    <span className="text-[8px] text-slate-400">Load</span>
+                                                    <span className="text-[8px] font-bold">{m.load}%</span>
+                                                </div>
+                                            </div>
+                                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-900"></div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="mt-4 pt-4 border-t border-gridz-border">
+                                <div className="flex justify-between text-xs mb-2">
+                                    <span className="font-semibold text-gridz-text">Total Factory Load</span>
+                                    <span className="font-bold text-brand">62.4%</span>
+                                </div>
+                                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div className="h-full bg-brand w-[62%]"></div>
+                                </div>
+                                <div className="flex justify-between mt-2 text-[10px] text-gridz-muted">
+                                    <span>480 kW Current</span>
+                                    <span>800 kW Capacity</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Network Status Card */}
+                        <div className="card space-y-4">
+                            <h3 className="font-bold text-lg">5G Network status</h3>
+                            {[
+                                { label: 'IoT Mass (Zone B)', value: '12K Devices', status: 'active', color: 'bg-brand' },
+                                { label: 'Video Stream (Zone C)', value: '1.2 Gbps', status: 'warning', color: 'bg-amber-400' },
+                                { label: 'Video Stream (Zone D)', value: '1.2 Gbps', status: 'error', color: 'bg-rose-500' },
+                                { label: 'Critical Control (Slice A)', value: '4ms Latency', status: 'active', color: 'bg-brand' },
+                            ].map((item, i) => (
+                                <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-gridz-border hover:border-brand/40 transition-colors group">
+                                    <div>
+                                        <p className="text-sm font-semibold">{item.label}</p>
+                                        <p className="text-xs text-gridz-muted">{item.value}</p>
+                                    </div>
+                                    <div className={`w-2.5 h-2.5 rounded-full ${item.color} shadow-lg ring-4 ring-slate-50`}></div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Measurement Analysis Chart */}
+                    <div className="card">
+                        <div className="flex justify-between items-center mb-8">
+                            <div>
+                                <h3 className="font-bold text-lg">Measurement Analysis</h3>
+                                <p className="text-xs text-gridz-muted">Generation in KWH analysis between 18/11/2025 and 25/11/2025</p>
+                            </div>
+                            <div className="bg-slate-100 rounded-lg px-3 py-1.5 flex items-center gap-2 cursor-pointer">
+                                <span className="text-xs font-semibold">Nov 2025</span>
+                                <Clock size={14} className="text-gridz-muted" />
+                            </div>
+                        </div>
+                        <div className="h-[250px] w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart data={data}>
+                                    <defs>
+                                        <linearGradient id="colorCons" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#4ADE80" stopOpacity={0.1} />
+                                            <stop offset="95%" stopColor="#4ADE80" stopOpacity={0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+                                    <Area type="monotone" dataKey="consumption" stroke="#4ADE80" fillOpacity={1} fill="url(#colorCons)" strokeWidth={3} />
+                                    <Area type="monotone" dataKey="injected" stroke="#8B5CF6" fillOpacity={0} strokeWidth={2} />
+                                    <Area type="monotone" dataKey="distributed" stroke="#4ADE80" strokeDasharray="5 5" fillOpacity={0} strokeWidth={2} />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+                        <div className="flex gap-6 mt-4">
+                            {[
+                                { label: 'Total consumption', color: 'bg-brand-dark' },
+                                { label: 'energy injected', color: 'bg-violet-500' },
+                                { label: 'Energy distributed', color: 'bg-brand' },
+                            ].map((item, i) => (
+                                <div key={i} className="flex items-center gap-2">
+                                    <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+                                    <span className="text-[10px] font-medium text-gridz-muted">{item.label}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right Column - Alerts & KPIs */}
+                <div className="lg:col-span-4 space-y-6">
+                    {/* Live Alerts Card */}
+                    <div className="card">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="font-bold text-lg">Real-time Alerts</h3>
+                            <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">Live</span>
+                        </div>
+                        <div className="space-y-4">
+                            {[
+                                { icon: AlertCircle, title: 'High consumption detected', target: 'Sector 3', color: 'text-rose-500', bg: 'bg-rose-50' },
+                                { icon: Zap, title: 'Transformer T-042 offline', target: 'Zone B', color: 'text-rose-600', bg: 'bg-rose-50' },
+                                { icon: Sun, title: 'Solar production exceeding forecast', target: '15%', color: 'text-brand', bg: 'bg-brand-light' },
+                                { icon: Zap, title: 'Voltage fluctuation', target: 'Industrial B', color: 'text-amber-500', bg: 'bg-amber-50' },
+                            ].map((alert, i) => (
+                                <div key={i} className="flex gap-3 items-start p-3 rounded-xl border border-gridz-border">
+                                    <div className={`p-2 rounded-lg ${alert.bg} ${alert.color}`}>
+                                        <alert.icon size={18} />
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="text-xs font-bold leading-tight">{alert.title}</p>
+                                        <p className="text-[10px] text-gridz-muted mt-1">{alert.target} • 2 min ago</p>
+                                    </div>
+                                    <button className="text-[10px] font-bold text-gridz-text hover:underline">See more &gt;</button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* CO2 Emission Gauge - High Fidelity */}
+                    <div className="card overflow-hidden group border-none bg-white shadow-xl hover:shadow-2xl transition-all duration-500">
+                        <div className="flex justify-between items-center mb-6 px-2">
+                            <h3 className="font-bold text-lg text-slate-800">CO2 emission</h3>
+                            <span className="bg-rose-500 text-white text-[11px] font-black px-4 py-1 rounded-full shadow-lg shadow-rose-200 animate-pulse">Danger</span>
+                        </div>
+                        
+                        <div className="relative flex justify-center items-center py-6">
+                            {/* Premium SVG Gauge */}
+                            <div className="relative w-56 h-56 flex items-center justify-center">
+                                {/* Outer Glow/Ring */}
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-slate-100 to-white shadow-inner"></div>
+                                
+                                {/* The Gauge Container */}
+                                <div className="relative w-48 h-48 rounded-full border-[10px] border-slate-50 flex items-center justify-center overflow-hidden shadow-2xl">
+                                    {/* Liquid Fill Effect */}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-amber-300 via-orange-400 to-rose-500">
+                                        {/* Animated Wave Mask */}
+                                        <svg className="absolute top-0 left-0 w-[200%] h-full animate-wave opacity-40 mix-blend-overlay" viewBox="0 0 100 20" preserveAspectRatio="none">
+                                            <path d="M0 10 Q 25 20 50 10 T 100 10 V 0 H 0 Z" fill="white" />
+                                        </svg>
+                                        <svg className="absolute top-1 left-[-50%] w-[200%] h-full animate-wave-slow opacity-30 mix-blend-overlay" viewBox="0 0 100 20" preserveAspectRatio="none">
+                                            <path d="M0 10 Q 25 20 50 10 T 100 10 V 0 H 0 Z" fill="white" />
+                                        </svg>
+                                    </div>
+                                    
+                                    {/* Inner Text Overlay */}
+                                    <div className="relative z-10 text-center drop-shadow-md">
+                                        <p className="text-5xl font-black text-white tracking-tighter">92.1<span className="text-2xl opacity-80">%</span></p>
+                                    </div>
+                                    
+                                    {/* Soft Inner Shadow Ring */}
+                                    <div className="absolute inset-0 rounded-full shadow-[inset_0_4px_12px_rgba(0,0,0,0.15)] pointer-events-none"></div>
+                                </div>
+                                
+                                {/* Decorative Outer Border */}
+                                <div className="absolute inset-[-4px] rounded-full border-2 border-slate-100/50"></div>
+                            </div>
+                        </div>
+                        
+                        <div className="text-center pb-4">
+                            <p className="text-2xl font-black text-slate-800 tracking-tight">0.6 KT</p>
+                            <p className="text-[10px] font-bold text-gridz-muted uppercase tracking-widest mt-1">Current daily output</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Footer / Global Score */}
+            <div className="card bg-white border-2 border-slate-50">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-center">
+                    <div className="space-y-4">
+                        <div>
+                            <h3 className="font-bold text-lg">Global Performance Score</h3>
+                            <p className="text-xs text-gridz-muted">View your overall score based on performance responses</p>
+                        </div>
+                        <div className="flex items-end gap-2">
+                            <span className="text-xs text-gridz-muted">Total Generated</span>
+                            <p className="text-xl font-black">145 KWH</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-4 border-l border-slate-100 pl-8">
+                        {[
+                            { label: '16', sub: 'Plants' },
+                            { label: '2.585 kw', sub: 'Capacity' },
+                            { label: '145.2 GWh', sub: 'Generation' },
+                            { label: '7.8%', sub: 'Energy loss' },
+                            { label: '41%', sub: 'Renewable share' },
+                            { label: '1.49 KT', sub: 'CO2 Saved' },
+                        ].map((stat, i) => (
+                            <div key={i}>
+                                <p className="text-sm font-black">{stat.label}</p>
+                                <p className="text-[10px] text-gridz-muted">{stat.sub}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="relative h-24 overflow-hidden rounded-xl bg-slate-50 flex items-center justify-center">
+                        <div className="flex gap-2">
+                            <Wind className="text-brand animate-bounce duration-1000" size={32} />
+                            <Wind className="text-brand animate-bounce delay-150 duration-1000" size={32} />
+                            <Wind className="text-brand animate-bounce delay-300 duration-1000" size={32} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Dashboard;
