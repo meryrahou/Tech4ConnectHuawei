@@ -18,12 +18,20 @@ import {
 } from 'recharts';
 
 const data = [
-    { name: '0', consumption: 10, injected: 5, distributed: 20 },
-    { name: '20', consumption: 40, injected: 25, distributed: 60 },
-    { name: '40', consumption: 80, injected: 40, distributed: 95 },
-    { name: '60', consumption: 35, injected: 20, distributed: 50 },
-    { name: '80', consumption: 55, injected: 30, distributed: 75 },
-    { name: '100', consumption: 45, injected: 25, distributed: 65 },
+    { time: '09:00', consumption: 6.40, injected: 4.5, grid: 1.90, forecast: null },
+    { time: '09:30', consumption: 6.28, injected: 4.8, grid: 1.48, forecast: null },
+    { time: '10:00', consumption: 6.33, injected: 4.2, grid: 2.13, forecast: null },
+    { time: '10:30', consumption: 6.21, injected: 3.9, grid: 2.31, forecast: null },
+    { time: '11:00', consumption: 6.13, injected: 4.0, grid: 2.13, forecast: null },
+    // Real-time spike
+    { time: '11:30', consumption: 10.72, injected: 1.2, grid: 9.52, forecast: 10.72 }, 
+    // AI Forecast predictions 
+    { time: '12:00', consumption: null, injected: 4.1, grid: null, forecast: 6.35 },
+    { time: '12:30', consumption: null, injected: 4.2, grid: null, forecast: 6.34 },
+    { time: '13:00', consumption: null, injected: 4.5, grid: null, forecast: 6.35 },
+    { time: '13:30', consumption: null, injected: 4.8, grid: null, forecast: 6.34 },
+    { time: '14:00', consumption: null, injected: 5.0, grid: null, forecast: 6.34 },
+    { time: '14:30', consumption: null, injected: 4.9, grid: null, forecast: 6.34 },
 ];
 
 const Dashboard = () => {
@@ -163,11 +171,11 @@ const Dashboard = () => {
                     <div className="card">
                         <div className="flex justify-between items-center mb-8">
                             <div>
-                                <h3 className="font-bold text-lg">Measurement Analysis</h3>
-                                <p className="text-xs text-gridz-muted">Generation in KWH analysis between 18/11/2025 and 25/11/2025</p>
+                                <h3 className="font-bold text-lg">Load Forecast & Analysis</h3>
+                                <p className="text-xs text-gridz-muted">Historical Load vs. AI Auto-regressive Forecast Horizon</p>
                             </div>
                             <div className="bg-slate-100 rounded-lg px-3 py-1.5 flex items-center gap-2 cursor-pointer">
-                                <span className="text-xs font-semibold">Nov 2025</span>
+                                <span className="text-xs font-semibold">Today</span>
                                 <Clock size={14} className="text-gridz-muted" />
                             </div>
                         </div>
@@ -181,24 +189,26 @@ const Dashboard = () => {
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
+                                    <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748B' }} />
                                     <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                                    <Area type="monotone" dataKey="consumption" stroke="#4ADE80" fillOpacity={1} fill="url(#colorCons)" strokeWidth={3} />
-                                    <Area type="monotone" dataKey="injected" stroke="#8B5CF6" fillOpacity={0} strokeWidth={2} />
-                                    <Area type="monotone" dataKey="distributed" stroke="#4ADE80" strokeDasharray="5 5" fillOpacity={0} strokeWidth={2} />
+                                    <Area type="monotone" dataKey="consumption" name="Actual Load (kW)" stroke="#4ADE80" fillOpacity={1} fill="url(#colorCons)" strokeWidth={3} connectNulls />
+                                    <Area type="monotone" dataKey="forecast" name="AI Forecast (kW)" stroke="#F59E0B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
+                                    <Area type="monotone" dataKey="injected" name="Renewable (kW)" stroke="#8B5CF6" fill="none" strokeWidth={2} />
+                                    <Area type="monotone" dataKey="grid" name="Grid Draw (kW)" stroke="#64748B" strokeDasharray="5 5" fill="none" strokeWidth={2} connectNulls />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>
                         <div className="flex gap-6 mt-4">
                             {[
-                                { label: 'Total consumption', color: 'bg-brand-dark' },
-                                { label: 'energy injected', color: 'bg-violet-500' },
-                                { label: 'Energy distributed', color: 'bg-brand' },
+                                { label: 'Actual Load', color: 'bg-[#4ADE80]' },
+                                { label: 'AI Forecast', color: 'bg-[#F59E0B]' },
+                                { label: 'Renewables', color: 'bg-violet-500' },
+                                { label: 'Grid Draw', color: 'bg-slate-500' },
                             ].map((item, i) => (
                                 <div key={i} className="flex items-center gap-2">
                                     <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
-                                    <span className="text-[10px] font-medium text-gridz-muted">{item.label}</span>
+                                    <span className="text-[10px] font-medium text-gridz-muted uppercase tracking-wider">{item.label}</span>
                                 </div>
                             ))}
                         </div>
@@ -215,10 +225,10 @@ const Dashboard = () => {
                         </div>
                         <div className="space-y-4">
                             {[
-                                { icon: AlertCircle, title: 'High consumption detected', target: 'Sector 3', color: 'text-rose-500', bg: 'bg-rose-50' },
-                                { icon: Zap, title: 'Transformer T-042 offline', target: 'Zone B', color: 'text-rose-600', bg: 'bg-rose-50' },
-                                { icon: Sun, title: 'Solar production exceeding forecast', target: '15%', color: 'text-brand', bg: 'bg-brand-light' },
-                                { icon: Zap, title: 'Voltage fluctuation', target: 'Industrial B', color: 'text-amber-500', bg: 'bg-amber-50' },
+                                { icon: AlertCircle, title: 'Expected Peak Approaching', desc: '11.60 kW forecast at 18:00', target: 'AI Horizon: +6h', color: 'text-amber-500', bg: 'bg-amber-50' },
+                                { icon: TrendingUp, title: 'High Volatility Detected', desc: '3.197 kW variance over 24h', target: 'Real-time Analytics', color: 'text-rose-500', bg: 'bg-rose-50' },
+                                { icon: Zap, title: 'Grid Capacity Alert', desc: 'Current utilization at 89.4%', target: 'System Load', color: 'text-rose-600', bg: 'bg-rose-50' },
+                                { icon: AlertCircle, title: 'Load Ramp Spike', desc: '+0.630 kW/step detected', target: 'Real-time Metrics', color: 'text-amber-500', bg: 'bg-amber-50' },
                             ].map((alert, i) => (
                                 <div key={i} className="flex gap-3 items-start p-3 rounded-xl border border-gridz-border">
                                     <div className={`p-2 rounded-lg ${alert.bg} ${alert.color}`}>
@@ -226,7 +236,8 @@ const Dashboard = () => {
                                     </div>
                                     <div className="flex-1">
                                         <p className="text-xs font-bold leading-tight">{alert.title}</p>
-                                        <p className="text-[10px] text-gridz-muted mt-1">{alert.target} • 2 min ago</p>
+                                        <p className="text-[10px] text-slate-500 mt-1">{alert.desc}</p>
+                                        <p className="text-[9px] font-medium text-brand mt-1 uppercase tracking-wider">{alert.target}</p>
                                     </div>
                                     <button className="text-[10px] font-bold text-gridz-text hover:underline">See more &gt;</button>
                                 </div>
