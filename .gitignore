@@ -2,61 +2,42 @@
 venv/
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
 .Python
-env/
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
 
-# Node.js
-node_modules/
-dist/
-dist-ssr/
-*.local
-.npm
-.eslintcache
-.stylelintcache
-.stylelintignore
-.prettiercache
+# Jupyter checkpoints
+.ipynb_checkpoints/
 
-# Vite
-.vite/
-
-# OS
+# OS artifacts
 .DS_Store
 Thumbs.db
 
 # Environment variables
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
 
-# Data (Keep directory, ignore large CSV)
-data/*.csv
-!data/.gitkeep
+# Archives / zip files (data should be unpacked into data/ folder)
+*.zip
 
-# Models (Large binaries ignored for GitHub)
+# Large binary model files
 models/*.joblib
+models/*.pkl
+models/*.h5
 
-# Testing
+# Scratch / temp extraction scripts
+*_extracted.py
+
+# Testing / coverage
 .pytest_cache/
-nosetests.xml
-coverage.xml
 .coverage
 htmlcov/
+coverage.xml
+nosetests.xml
+
+# Logs and results
+results/
+*.log
